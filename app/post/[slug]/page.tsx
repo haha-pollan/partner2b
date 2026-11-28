@@ -8,7 +8,7 @@ import { Cover } from "@/components/Cover";
 import { getArticle, getArticles, dateLabel } from "@/lib/articles";
 import { enhance } from "@/lib/enhance";
 
-export const revalidate = 600;
+export const revalidate = 21600;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {

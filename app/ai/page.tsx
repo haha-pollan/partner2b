@@ -5,7 +5,7 @@ import { AI_CATEGORIES, inCat, aiOnly } from "@/lib/ai";
 import { AiNetwork } from "@/components/AiNetwork";
 import { DirectoryView, type SP } from "@/components/DirectoryView";
 
-export const revalidate = 600;
+export const revalidate = 21600;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
   const sp = await searchParams;
