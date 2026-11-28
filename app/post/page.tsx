@@ -6,7 +6,7 @@ import { BuilderCta } from "@/components/BuilderCta";
 import { Cover } from "@/components/Cover";
 import { getArticles, dateLabel } from "@/lib/articles";
 
-export const revalidate = 600;
+export const revalidate = 21600;
 export const metadata: Metadata = {
   title: "Partner Marketing Blog | Partner Program Insights | Partner2B",
   description: "Partner marketing blog: B2B partner programs, partner ecosystems, co-marketing, co-selling, marketplaces and channel growth strategy.",

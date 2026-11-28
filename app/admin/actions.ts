@@ -1,5 +1,6 @@
 "use server";
 import { cookies } from "next/headers";
+import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { URL as SB_URL, KEY as ANON } from "@/lib/programs";
 import { AT, RT, cookieOpts, db, keyProblem, logAction, requireStaff } from "@/lib/admin/session";
@@ -69,4 +70,13 @@ export async function markReplied(f: FormData) {
   });
   await logAction(staff, "submission_replied", String(id));
   redirect(`/admin/submissions/${id}?saved=1`);
+}
+
+// Makes new or changed programs and articles live on the public site right away.
+export async function refreshSite(): Promise<{ ok: boolean }> {
+  const staff = await requireStaff();
+  revalidateTag("programs");
+  revalidateTag("articles");
+  await logAction(staff, "site_refresh", "site", "Publish changes now");
+  return { ok: true };
 }

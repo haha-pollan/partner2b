@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { db, logAction, requireStaff, requireSuper } from "@/lib/admin/session";
 import { ALL_CATEGORIES, COMMISSION_MODELS, FEATURE_TAGS, PROGRAM_TYPES, badCopy, hostOf, lines, slugify } from "@/lib/admin/programs";
 
@@ -52,6 +52,7 @@ export async function saveProgram(f: FormData) {
 
   const changed = Object.keys(row).filter((k) => JSON.stringify(row[k]) !== JSON.stringify(old[k]));
   await logAction(staff, "program_update", String(id), `${old.company}: ${changed.join(", ") || "no change"}`);
+  revalidateTag("programs");
   revalidatePath("/directory");
   revalidatePath(`/directory/${old.slug}`);
   redirect(`${path}?saved=1`);
@@ -96,6 +97,7 @@ export async function deleteProgram(f: FormData) {
   if (!old) redirect("/admin/programs");
   await logAction(staff, "program_delete", String(id), JSON.stringify(old));
   await db(`programs?id=eq.${id}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+  revalidateTag("programs");
   revalidatePath("/directory");
   redirect("/admin/programs");
 }
