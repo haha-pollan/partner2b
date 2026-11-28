@@ -3,11 +3,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "@/components/Logo";
+import PublishNow from "./PublishNow";
 
 type Item = { label: string; href?: string; badge?: number; soon?: boolean; exact?: boolean };
 type Group = { title: string; items: Item[]; superOnly?: boolean };
 
-export default function Sidebar({ isSuper, newSubmissions, name, role, logout }: { isSuper: boolean; newSubmissions: number; name: string; role: string; logout: () => Promise<void> }) {
+export default function Sidebar({ isSuper, newSubmissions, name, role, logout, refresh }: { isSuper: boolean; newSubmissions: number; name: string; role: string; logout: () => Promise<void>; refresh: () => Promise<{ ok: boolean }> }) {
   const path = usePathname() || "";
   const [open, setOpen] = useState(false);
 
@@ -45,6 +46,7 @@ export default function Sidebar({ isSuper, newSubmissions, name, role, logout }:
             )}
           </div>
         ))}
+        <PublishNow action={refresh} />
       </nav>
       <form action={logout} className="adm-side-foot">
         <div className="adm-user"><b>{name}</b><span>{role === "super_admin" ? "Super admin" : "Staff"}</span></div>

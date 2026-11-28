@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./admin.css";
 import { adminConfigured, db, getStaff } from "@/lib/admin/session";
-import { logout } from "./actions";
+import { logout, refreshSite } from "./actions";
 import Sidebar from "./Sidebar";
 
 export const metadata: Metadata = { title: "Partner2B admin", robots: { index: false, follow: false } };
@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const n = await newCount();
   return (
     <div className="adm-shell">
-      <Sidebar isSuper={staff.role === "super_admin"} newSubmissions={n} name={staff.name} role={staff.role} logout={logout} />
+      <Sidebar isSuper={staff.role === "super_admin"} newSubmissions={n} name={staff.name} role={staff.role} logout={logout} refresh={refreshSite} />
       <main className="adm-main">{children}</main>
     </div>
   );
