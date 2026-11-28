@@ -31,9 +31,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProgramPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const all = await getPrograms();
-  const p = all.find((x) => x.slug === slug);
+  const p = await getProgram(slug);
   if (!p) notFound();
+  const all = await getPrograms();
 
   const related = all
     .filter((x) => x.id !== p.id && x.product_category === p.product_category)
