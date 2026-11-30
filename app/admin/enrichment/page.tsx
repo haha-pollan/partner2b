@@ -4,7 +4,7 @@ import { getState, processedToday } from "@/lib/enrich/run";
 import { countMissing } from "@/lib/enrich/details";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { hostOf } from "@/lib/enrich/fetch";
-import { addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, setCap, toggleSource, togglePause } from "./actions";
+import { addProgramPagesAsSources, addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, setCap, toggleSource, togglePause } from "./actions";
 import SelectAll from "./SelectAll";
 import Submit from "./Submit";
 import ActButton from "./ActButton";
@@ -83,6 +83,7 @@ export default async function Enrichment({ searchParams }: { searchParams: Promi
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", margin: "14px 0 22px" }}>
           <form action={runNow}><Submit label="Run a batch now" busy="Running, this takes a few minutes" cls="btn-p" /></form>
           <form action={findNow}><Submit label="Find new sources" busy="Searching, about a minute" cls="btn-s" /></form>
+          <form action={addProgramPagesAsSources}><Submit label="Add partner pages of directory companies" busy="Adding" cls="btn-s" /></form>
           <form action={importDirectory}><Submit label="Add directory vendors" busy="Adding, about a minute" cls="btn-s" /></form>
           <form action={setCap} style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <input name="cap" type="number" defaultValue={state.daily_cap} min={10} max={3000} className="field" style={{ width: 90, padding: "8px 12px", fontSize: 15 }} aria-label="Daily cap" />

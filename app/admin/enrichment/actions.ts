@@ -137,6 +137,27 @@ export async function togglePause(f: FormData) {
   go({ msg: paused ? "Paused. Nothing runs until you resume." : "Resumed" });
 }
 
+// Snowball: the partner page of every published directory program becomes a source, so the partners listed there are found.
+export async function addProgramPagesAsSources() {
+  const staff = await requireSuper();
+  const rows = await fetchAll<{ company: string; product_category: string | null; program_url: string | null }>("programs?select=company,product_category,program_url&published=eq.true&order=id.asc");
+  const seen = new Set<string>();
+  const body: Record<string, unknown>[] = [];
+  for (const p of rows) {
+    const url = normaliseUrl(String(p.program_url ?? ""));
+    if (!url || skipHost(hostOf(url)) || seen.has(url)) continue;
+    seen.add(url);
+    body.push({ url, label: `${p.company} partner page`.slice(0, 80), kind: "list", partner_type_hint: null, category_hint: p.product_category && ALL_CATEGORIES.includes(p.product_category) ? p.product_category : null, added_by: "directory partner pages" });
+  }
+  let added = 0;
+  for (let i = 0; i < body.length; i += 200) {
+    const res = await db("enrich_sources?on_conflict=url&select=id", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify(body.slice(i, i + 200)) });
+    if (res.ok) added += ((await res.json()) as unknown[]).length;
+  }
+  await logAction(staff, "enrich_add_program_pages", String(added));
+  go({ tab: "sources", msg: `${added} partner pages added as sources (${body.length - added} were already there). They are read 8 per run.` });
+}
+
 // Starting set: every published directory program becomes an approved vendor record.
 export async function importDirectory() {
   const staff = await requireSuper();
