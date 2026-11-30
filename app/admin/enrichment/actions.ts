@@ -97,6 +97,25 @@ export async function addSource(f: FormData) {
   go({ tab: "sources", msg: r.ok ? "Source added. It is read in the next run." : "That page is already a source." });
 }
 
+// Remove every source from one site (for example a list that keeps adding "(more)" pages). Falls back to switching them off if they are in use.
+export async function removeSite(f: FormData) {
+  const staff = await requireSuper();
+  const host = String(f.get("host") ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0].replace(/[^a-z0-9.-]/g, "");
+  if (host.length < 4 || !host.includes(".")) return go({ tab: "sources", msg: "Enter a site, for example biochannelpartners.com" });
+  const filter = `url=ilike.*${encodeURIComponent(host)}*`;
+  const q = await db(`enrich_queue?status=eq.queued&source_id=in.(${((await (await db(`enrich_sources?select=id&${filter}&limit=2000`)).json()) as { id: number }[]).map((x) => x.id).join(",") || "0"})`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+  void q;
+  const del = await db(`enrich_sources?${filter}`, { method: "DELETE", headers: { Prefer: "return=representation" } });
+  let n = 0, how = "removed";
+  if (del.ok) n = ((await del.json()) as unknown[]).length;
+  else {
+    const off = await db(`enrich_sources?${filter}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ active: false }) });
+    if (off.ok) { n = ((await off.json()) as unknown[]).length; how = "switched off"; }
+  }
+  await logAction(staff, "enrich_remove_site", host, `${n} ${how}`);
+  go({ tab: "sources", msg: `${n} sources from ${host} ${how}.` });
+}
+
 export async function toggleSource(f: FormData) {
   const staff = await requireStaff();
   const id = Number(f.get("id")), active = String(f.get("active")) === "true";

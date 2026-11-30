@@ -94,7 +94,10 @@ async function harvest(src: Source, programs: Map<string, number>): Promise<{ fo
     if (r.ok) added += ((await r.json()) as unknown[]).length;
   }
   const more = (out?.next_pages ?? []).filter((p) => linkSet.has(String(p)) && hostOf(String(p)) === srcHost && String(p) !== src.url).slice(0, 5);
-  if (more.length) {
+  // Stop runaway pagination: a site that already has many source pages gets no more.
+  const have = more.length ? await db(`enrich_sources?select=id&url=ilike.*${encodeURIComponent(srcHost)}*&limit=1`, { headers: { Prefer: "count=exact" } }) : null;
+  const haveN = have ? Number((have.headers.get("content-range") || "").split("/")[1]) || 0 : 0;
+  if (more.length && haveN < 15) {
     await db("enrich_sources?on_conflict=url", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(more.map((url) => ({ url, label: `${src.label || srcHost} (more)`, kind: src.kind, partner_type_hint: src.partner_type_hint, category_hint: src.category_hint, added_by: "enrichment" }))) });
   }
   return { found: list.length, added, note: `ok: ${list.length} listed, ${added} new` };

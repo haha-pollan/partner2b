@@ -4,7 +4,7 @@ import { getState, processedToday } from "@/lib/enrich/run";
 import { countMissing } from "@/lib/enrich/details";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { hostOf } from "@/lib/enrich/fetch";
-import { addProgramPagesAsSources, addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, setCap, toggleSource, togglePause } from "./actions";
+import { removeSite, addProgramPagesAsSources, addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, setCap, toggleSource, togglePause } from "./actions";
 import SelectAll from "./SelectAll";
 import Submit from "./Submit";
 import ActButton from "./ActButton";
@@ -104,6 +104,12 @@ export default async function Enrichment({ searchParams }: { searchParams: Promi
             <select name="category" className="field" style={{ width: 220, padding: "8px 14px", fontSize: 15 }}><option value="">Category (optional)</option>{ALL_CATEGORIES.map((t) => <option key={t}>{t}</option>)}</select>
             <button className="btn btn-p btn-sm" type="submit">Add source</button>
           </form>
+          {isSuper ? (
+            <form action={removeSite} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>
+              <input name="host" placeholder="Remove all sources from a site, for example biochannelpartners.com" className="field" style={{ minWidth: 320, padding: "8px 14px", fontSize: 15 }} required />
+              <button className="btn btn-s btn-sm" type="submit">Remove site</button>
+            </form>
+          ) : null}
           {srcs.length === 0 ? <div className="adm-empty">No sources yet. Add a page that lists companies, or press Find new sources.</div> : (
             <table className="adm-table">
               <thead><tr><th>Source</th><th>Hints</th><th>Last run</th><th>Found</th><th></th></tr></thead>
