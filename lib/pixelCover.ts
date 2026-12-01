@@ -168,6 +168,19 @@ const PINNED: Record<string, { tpl: Tpl; accent: string }> = {
       },
     },
   },
+  "deal-registration-how-it-works-for-partner-programs": {
+    accent: "#C8A2FF",
+    tpl: { // one deal box inside a protective frame, a lime stamp on it
+      tag: "Deal registration",
+      layers: (_r, a) => [
+        [mix(BG, "#85868B", 0.3), blk(2, 15, 22, 1)],
+        [mix(BG, a, 0.35), blk(5, 4, 14, 11)],
+        [mix(BG, "#85868B", 0.15), blk(7, 6, 10, 7)],
+        [a, blk(7, 4, 10, 1)],
+        [LIME, blk(13, 9, 3, 3)],
+      ],
+    },
+  },
   "partner-program-tiers-how-many-and-what-to-name-them": {
     accent: "#4FD6E8",
     tpl: { // three steps up, one partner on the top step
