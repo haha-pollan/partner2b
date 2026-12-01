@@ -1,9 +1,8 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/components/PageHero";
 import { Footer } from "@/components/Footer";
 import { BuilderCta } from "@/components/BuilderCta";
-import { Cover } from "@/components/Cover";
+import { BlogGrid } from "@/components/BlogGrid";
 import { getArticles, dateLabel } from "@/lib/articles";
 
 export const revalidate = 21600;
@@ -19,14 +18,8 @@ export default async function PostIndex() {
     <div style={{ overflow: "hidden" }}>
       <PageHero layout="banner" title="Blog" accent="" sub="Practical articles on B2B partner programs, ecosystems and co-selling" />
       <section style={{ padding: "clamp(36px,9vw,90px) 0 clamp(36px,9vw,120px)" }}>
-        <div className="wrap" style={{ display: "flex", flexWrap: "wrap", gap: 36 }}>
-          {all.map((a, i) => (
-            <Link key={a.slug} href={`/post/${a.slug}`} style={{ flex: "1 1 340px", maxWidth: 420, display: "flex", flexDirection: "column", gap: 20 }}>
-              <Cover slug={a.slug} title={a.title} i={i} />
-              <div style={{ fontSize: 14, fontWeight: 400, color: "#85868B" }}>{dateLabel(a.published_at)}</div>
-              <h2 className="cardtitle">{a.title}</h2>
-            </Link>
-          ))}
+        <div className="wrap">
+          <BlogGrid items={all.map((a, i) => ({ slug: a.slug, title: a.title, date: dateLabel(a.published_at), description: a.description, i }))} />
         </div>
       </section>
       <BuilderCta />
