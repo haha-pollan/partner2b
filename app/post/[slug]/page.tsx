@@ -50,6 +50,16 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
         return { "@type": "Question", name: plain(q), acceptedAnswer: { "@type": "Answer", text: plain(rest.join("")) } };
       }).filter((x) => x.name && x.acceptedAnswer.text)
     : [];
+  // Give every h2 an anchor id and build the "In this article" list from them
+  const toc: { id: string; title: string }[] = [];
+  const body = enhance(html).replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (m, attrs: string, inner: string) => {
+    const title = plain(inner);
+    if (!title) return m;
+    let id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "section";
+    while (toc.some((t) => t.id === id)) id += "-x";
+    toc.push({ id, title });
+    return /\sid=/i.test(attrs) ? m : `<h2${attrs} id="${id}">${inner}</h2>`;
+  });
   const url = `https://partner2b.com/post/${a.slug}`;
   const ld = {
     "@context": "https://schema.org",
@@ -85,8 +95,16 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
           </div>
         </div>
       </div>
-      <section style={{ padding: "clamp(36px,9vw,80px) 0 clamp(36px,9vw,100px)" }}>
-        <article className="wrap prose" dangerouslySetInnerHTML={{ __html: enhance(a.content_html ?? "") }} />
+      <section className="paper">
+        <div className="wrap paperin">
+          <article className="prose" dangerouslySetInnerHTML={{ __html: body }} />
+          {toc.length > 2 ? (
+            <aside className="toc" aria-label="In this article">
+              <div className="toch">In this article</div>
+              <ol>{toc.map((t) => <li key={t.id}><a href={`#${t.id}`}>{t.title}</a></li>)}</ol>
+            </aside>
+          ) : null}
+        </div>
       </section>
       <section style={{ padding: "clamp(36px,9vw,90px) 0", color: "#ECECEE" }}>
         <div className="wrap">
