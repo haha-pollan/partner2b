@@ -17,13 +17,13 @@ const MORE = /benefit|tier|level|commission|program|how[- ]it[- ]works|reward|in
 
 const SYS = `You read the partner program page of one company for a directory of B2B partner programs. Use only the page text given. Never use the company name or your own knowledge to fill a field. Return JSON:
 {"is_program_page":true|false,"verdict_note":"","program_types":[],"primary_type":"","tiers":[],"benefits":[],"feature_tags":[],"commission_models":[],"requirements":"","confidence":0}
-- is_program_page: true only if this page is where other companies learn about or join this company's partner, reseller, referral, affiliate, integration or channel program. False for a client-facing directory, a plain integrations list, a blog post, a login page, an error page or a page with no program.
+- is_program_page: true only if the company itself runs a program here for outside companies to join (partner, reseller, referral, affiliate, integration, channel or agency program). False when the page lists partners the company already works with, describes a joint venture, an award, or the company being a partner of another vendor, explains another vendor's program or tiers, is a client-facing directory, a plain integrations list, a product or services page, a blog post, a login page or an error page.
 - verdict_note: at most 120 characters, why, plain words.
 - program_types: from ${JSON.stringify(PROGRAM_TYPES)}. Reseller for reseller, VAR, distributor or channel resale. Referral for referral or affiliate. Technology for integration, alliance, marketplace or ISV. Services for consulting, implementation, agency or system integrator partners. MSP for managed service providers. OEM or white label only if stated. Only types the page offers, in order of first appearance.
 - primary_type: the main one, from program_types.
-- tiers: tier or partner-type names exactly as written on the page (for example Silver, Gold, Referral Partner). [] if the page names none. Do not invent levels.
-- benefits: at most 8, each under 90 characters, what partners get, in the page's own words. Only what the page states.
-- feature_tags: from ${JSON.stringify(FEATURE_TAGS)}. Add a tag only if the page states it (deal registration, partner portal, training or academy, certification, co-marketing or MDF funds, co-selling, marketplace listing, directory listing, tiered benefits).
+- tiers: level or partner-type names of THIS company's program, exactly as written (for example Silver, Gold, Referral Partner). Never tiers of another vendor's program. [] if the page names none. Do not invent levels.
+- benefits: at most 8, each under 90 characters, only what a partner receives by joining (margin, leads, training, support, funds, listing, tools, access). Not product features, not what the company's services do for its customers, not marketing lines. [] if the page states none.
+- feature_tags: from ${JSON.stringify(FEATURE_TAGS)}. Add a tag only if the page says it in so many words (deal registration, a partner portal or partner login, training or academy, certification, co-marketing or MDF funds, co-selling, marketplace listing, a partner directory listing, tiered benefits).
 - commission_models: from ${JSON.stringify(COMMISSION_MODELS)}. Referral fee for referral, affiliate, commission or reward. Discount on resale for margin, discount or rebate. Revenue share only if stated. ["Not published"] if the page gives none. A label does not need a figure.
 - requirements: only a legal or availability note (for example invitation only, restricted countries), else "".
 - confidence: 0 to 100, how sure you are that every field is right and comes from the text.
@@ -80,7 +80,7 @@ async function one(row: Row, mode: string): Promise<boolean> {
         const fields = { program_types: types.length ? types : row.program_types, primary_type: primary, tiers, benefits, feature_tags: FEATURE_TAGS.filter((t) => tags.has(t)), commission_models: comm, requirements: clean(a.requirements, 200) || null };
         proposal = { verdict: isProg ? "program" : "not_program", note: clean(a.verdict_note, 120), confidence: conf, fields };
         // Only pages that are real program pages, read with confidence and giving something to show, change the listing.
-        if (mode === "live" && isProg && conf >= 70 && (tiers.length || benefits.length || fields.feature_tags.length)) {
+        if (mode === "live" && isProg && conf >= 80 && (tiers.length || benefits.length >= 3)) {
           patch = { program_types: fields.program_types, primary_type: fields.primary_type, tiers, benefits, feature_tags: fields.feature_tags, commission_models: comm, ...(fields.requirements ? { requirements: fields.requirements } : {}) };
         }
       }
