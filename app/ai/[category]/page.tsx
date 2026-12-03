@@ -8,7 +8,7 @@ import { AiRow } from "@/components/AiRow";
 import { getPrograms } from "@/lib/programs";
 import { AI_CATEGORIES, catBySlug, inCat, facts, faqs } from "@/lib/ai";
 
-export const revalidate = 21600;
+export const revalidate = 604800;
 export const dynamicParams = false;
 export function generateStaticParams() { return AI_CATEGORIES.map((c) => ({ category: c.slug })); }
 

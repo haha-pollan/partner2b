@@ -11,7 +11,7 @@ import { adminConfigured, db } from "@/lib/admin/session";
 import { AI_CATEGORIES, inCat, aiOnly, aiIsNew } from "@/lib/ai";
 import { builderIsNew } from "@/lib/launch";
 
-export const revalidate = 21600;
+export const revalidate = 604800;
 export const metadata: Metadata = {
   title: "Partner2B: partner marketing and B2B partner program directory",
   description: "Partner2B helps B2B tech companies build and run partner programs. Compare reseller, referral, technology, MSP and AI partner programs in the free directory.",

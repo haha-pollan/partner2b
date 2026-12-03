@@ -3,7 +3,7 @@ import { getPrograms } from "@/lib/programs";
 import { JsonLd, SITE, crumbs } from "@/components/JsonLd";
 import { DirectoryView, type SP } from "@/components/DirectoryView";
 
-export const revalidate = 21600;
+export const revalidate = 604800;
 export const metadata: Metadata = {
   title: "B2B partner programs: compare commissions and tiers | Partner2B",
   description: "Browse B2B partner programs: reseller, referral, technology, MSP and OEM. Filter by type, commission model, features and region, with links to official pages.",
