@@ -80,7 +80,7 @@ async function one(row: Row, mode: string): Promise<boolean> {
         const fields = { program_types: types.length ? types : row.program_types, primary_type: primary, tiers, benefits, feature_tags: FEATURE_TAGS.filter((t) => tags.has(t)), commission_models: comm, requirements: clean(a.requirements, 200) || null };
         proposal = { verdict: isProg ? "program" : "not_program", note: clean(a.verdict_note, 120), confidence: conf, fields };
         // Only pages that are real program pages, read with confidence and giving something to show, change the listing.
-        if (mode === "live" && isProg && conf >= 80 && (tiers.length || benefits.length >= 3)) {
+        if (mode === "live" && isProg && conf >= 90 && (tiers.length || benefits.length >= 3)) {
           patch = { program_types: fields.program_types, primary_type: fields.primary_type, tiers, benefits, feature_tags: fields.feature_tags, commission_models: comm, ...(fields.requirements ? { requirements: fields.requirements } : {}) };
         }
       }
