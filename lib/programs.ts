@@ -43,7 +43,7 @@ export async function getPrograms(): Promise<Program[]> {
   for (let off = 0; off < 20_000; off += 1000) {
     const res = await fetch(`${URL}/rest/v1/programs?select=${LIST_COLS}&published=eq.true&order=company.asc,id.asc&limit=1000&offset=${off}`, {
       headers: { apikey: KEY },
-      next: { revalidate: 21600, tags: ["programs"] },
+      next: { revalidate: 604800, tags: ["programs"] },
     });
     if (!res.ok) throw new Error(`Supabase error ${res.status}`);
     const rows = (await res.json()) as ListRow[];
@@ -57,7 +57,7 @@ export async function getPrograms(): Promise<Program[]> {
 export async function getProgram(slug: string): Promise<Program | undefined> {
   const res = await fetch(`${URL}/rest/v1/programs?select=${COLS}&published=eq.true&slug=eq.${encodeURIComponent(slug)}&limit=1`, {
     headers: { apikey: KEY },
-    next: { revalidate: 21600, tags: ["programs"] },
+    next: { revalidate: 604800, tags: ["programs"] },
   });
   if (!res.ok) throw new Error(`Supabase error ${res.status}`);
   const rows = (await res.json()) as Program[];

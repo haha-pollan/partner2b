@@ -11,7 +11,7 @@ import { getPrograms, getProgram, commissionLabel } from "@/lib/programs";
 import { isAi } from "@/lib/ai";
 import { BenefitIcon } from "@/components/BenefitIcon";
 
-export const revalidate = 21600;
+export const revalidate = 604800;
 
 export async function generateStaticParams() {
   const all = await getPrograms();

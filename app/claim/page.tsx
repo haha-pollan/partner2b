@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FormPage } from "@/components/FormPage";
 import { getPrograms } from "@/lib/programs";
 
-export const revalidate = 21600;
+export const revalidate = 604800;
 export const metadata: Metadata = {
   title: "Claim a listing | Partner2B Directory",
   description: "Run a partner program? Claim your listing on Partner2B Directory for free, correct your terms and keep them current.",
