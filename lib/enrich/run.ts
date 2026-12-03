@@ -4,6 +4,7 @@ import { normaliseUrl } from "@/lib/builder2/intake";
 import { allowedByRobots, extract, hostOf, safeGet, skipHost } from "./fetch";
 import { askJson, askWithSearch, jsonFrom } from "./llm";
 import { fillDetails } from "./details";
+import { fillPrograms } from "./programs";
 import { ALL_CATEGORIES, KINDS, PARTNER_TYPES, REGIONS, SIZES, SIZE_BANDS, STAGES, SUBTYPES, TYPE_WORDS, pick, pickOne } from "./vocab";
 
 type Source = { id: number; url: string; label: string | null; kind: string; partner_type_hint: string | null; category_hint: string | null; found_count: number };
@@ -242,6 +243,13 @@ export async function runEnrichment(opts: { maxSeconds: number; autoFind?: boole
     s.sources++; s.queued += res.added;
   }
 
+  // Empty directory listings get a fixed share of every run, so they are filled even while the company queue is long.
+  let progNote = "";
+  if (left() > 150_000) {
+    try { const f = await fillPrograms(90_000); if (f.checked) progNote = `; listings (${f.mode}) checked ${f.checked}, filled ${f.filled}`; }
+    catch (e) { progNote = `; listings stopped: ${e instanceof Error ? e.message : "error"}`; }
+  }
+
   let capLeft = state.daily_cap - (await processedToday());
   let moreQueued = true;
   while (left() > 45_000 && capLeft > 0) {
@@ -270,5 +278,5 @@ export async function runEnrichment(opts: { maxSeconds: number; autoFind?: boole
   if (opts.autoFind && !moreQueued && !due.length && left() > 60_000) {
     try { found = `; ${(await findSources()).note}`; } catch { found = "; source search failed"; }
   }
-  return save(`${s.sources} source page${s.sources === 1 ? "" : "s"} read, ${s.queued} queued, ${s.added} added for review, ${s.skipped} skipped, ${s.failed} failed${capLeft <= 0 ? ", daily cap reached" : ""}${detailNote}${found}`);
+  return save(`${s.sources} source page${s.sources === 1 ? "" : "s"} read, ${s.queued} queued, ${s.added} added for review, ${s.skipped} skipped, ${s.failed} failed${capLeft <= 0 ? ", daily cap reached" : ""}${detailNote}${progNote}${found}`);
 }
