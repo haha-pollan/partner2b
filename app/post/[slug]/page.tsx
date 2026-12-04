@@ -7,6 +7,7 @@ import { BuilderCta } from "@/components/BuilderCta";
 import { Cover } from "@/components/Cover";
 import { getArticle, getArticles, dateLabel } from "@/lib/articles";
 import { enhance } from "@/lib/enhance";
+import { HUBS } from "@/lib/hubs";
 
 export const revalidate = 604800;
 export const dynamicParams = true;
@@ -104,6 +105,14 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
               <ol>{toc.map((t) => <li key={t.id}><a href={`#${t.id}`}>{t.title}</a></li>)}</ol>
             </aside>
           ) : null}
+        </div>
+      </section>
+      <section style={{ padding: "clamp(36px,9vw,70px) 0 0", color: "#ECECEE" }}>
+        <div className="wrap">
+          <h2 style={{ fontWeight: 400, fontSize: 31, letterSpacing: 0 }}>Browse partner programs</h2>
+          <div style={{ marginTop: 24, display: "flex", gap: 10, flexWrap: "wrap" }}>
+            {HUBS.map((h) => (<Link key={h.slug} href={`/partner-programs/${h.slug}`} className="chip">{h.name}</Link>))}
+          </div>
         </div>
       </section>
       <section style={{ padding: "clamp(36px,9vw,90px) 0", color: "#ECECEE" }}>

@@ -115,3 +115,13 @@ export function hubFaqs(list: Program[], h: Hub) {
   out.push({ q: `How does Partner2B choose what to list?`, a: `The information comes from each company's public page, and every listing links to it. Companies that do not publish program terms are marked terms on request.` });
   return out;
 }
+
+// Points a directory filter link at its hub page when one exists.
+export function hubHref(href: string): string {
+  const q = href.split("?")[1];
+  if (!q) return href;
+  const sp = new URLSearchParams(q);
+  const type = sp.get("type"), feat = sp.get("feat"), cat = sp.get("cat");
+  const h = HUBS.find((x) => (type && x.kind === "type" && x.value === type) || (feat && x.kind === "feature" && x.value === feat) || (cat && x.kind === "category" && x.value === cat));
+  return h && [...sp.keys()].length === 1 ? `/partner-programs/${h.slug}` : href;
+}
