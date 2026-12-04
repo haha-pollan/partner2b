@@ -37,14 +37,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const types = p.program_types.length ? p.program_types : [p.primary_type];
   const bits: string[] = [];
   bits.push(`${co} partner program for ${types.slice(0, 3).map((t) => t.toLowerCase()).join(", ")} partners.`);
-  if (p.tiers.length) bits.push(`${p.tiers.length} tier${p.tiers.length > 1 ? "s" : ""}: ${p.tiers.slice(0, 3).map((t: { name?: string } | string) => (typeof t === "string" ? t : t.name ?? "")).filter(Boolean).join(", ")}.`);
+  if (p.tiers.length) bits.push(`${p.tiers.length} tier${p.tiers.length > 1 ? "s" : ""}: ${p.tiers.slice(0, 3).map((t) => t.replace(/\s*\(.*$/, "").trim()).filter(Boolean).join(", ")}.`);
   if (paid.length) bits.push(`${paid.slice(0, 2).join(" and ").replace(/^./, (c) => c.toUpperCase())}.`);
   const feats = ["Deal registration", "Partner portal", "Training"].filter((f) => p.feature_tags.includes(f)).map((f) => f.toLowerCase());
   if (feats.length) bits.push(`Includes ${feats.join(", ")}.`);
+  const tail = "How to join, from the official page.";
   let description = bits.join(" ");
-  const tail = " How to join, from the official page.";
-  if (description.length + tail.length <= 158) description += tail;
-  if (description.length > 158) description = bits.slice(0, 3).join(" ").slice(0, 157).replace(/\s+\S*$/, "") + ".";
+  while (bits.length > 1 && description.length > 158) { bits.pop(); description = bits.join(" "); }
+  if (description.length + tail.length + 1 <= 158) description += " " + tail;
   if (bits.length === 1) description = `${co} partner program: ${p.primary_type.toLowerCase()} partners, region, and how to join as published, with a link to the official page.`;
   return {
     title,
