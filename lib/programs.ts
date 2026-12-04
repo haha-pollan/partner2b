@@ -66,6 +66,18 @@ export async function getProgram(slug: string): Promise<Program | undefined> {
   return rows[0];
 }
 
+// The first 3 other programs in the same category, in the same order the full list uses
+// (company, then id). Asks Supabase for 3 rows instead of downloading every program.
+export async function getRelated(category: string, excludeId: number, n = 3): Promise<Program[]> {
+  const res = await fetch(
+    `${URL}/rest/v1/programs?select=${LIST_COLS}&published=eq.true&product_category=eq.${encodeURIComponent(category)}&id=neq.${excludeId}&order=company.asc,id.asc&limit=${n}`,
+    { headers: { apikey: KEY }, next: { revalidate: 604800, tags: ["programs"] } },
+  );
+  if (!res.ok) throw new Error(`Supabase error ${res.status}`);
+  const rows = (await res.json()) as ListRow[];
+  return rows.map((r) => ({ ...r, benefits: [], company_description: null, requirements: null, how_it_works: null }));
+}
+
 export function commissionLabel(p: Program): string {
   const m = p.commission_models.filter((x) => x !== "Not published");
   return m.length ? m.join(", ") : "Not published";

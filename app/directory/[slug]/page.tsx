@@ -7,7 +7,7 @@ import { BuilderCta } from "@/components/BuilderCta";
 import { Tile } from "@/components/Tile";
 import { companyDescription } from "@/lib/describe";
 import { Glyph } from "@/components/Tile";
-import { getPrograms, getProgram, commissionLabel } from "@/lib/programs";
+import { getPrograms, getProgram, getRelated, commissionLabel } from "@/lib/programs";
 import { isAi } from "@/lib/ai";
 import { BenefitIcon } from "@/components/BenefitIcon";
 
@@ -40,11 +40,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const p = await getProgram(slug);
   if (!p) notFound();
-  const all = await getPrograms();
-
-  const related = all
-    .filter((x) => x.id !== p.id && x.product_category === p.product_category)
-    .slice(0, 3);
+  const related = await getRelated(p.product_category, p.id);
 
   return (
     <div style={{ overflow: "hidden" }}>
