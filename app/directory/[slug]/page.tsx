@@ -30,9 +30,25 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       alternates: { canonical: `/directory/${p.slug}` },
     };
   }
+  const co = p.company;
+  const cands = [`${co} partner program: commission, tiers, how to join`, `${co} partner program: tiers and how to join | Partner2B`, `${co} partner program | Partner2B`];
+  const title = cands.find((t) => t.length <= 60) ?? cands[2];
+  const paid = p.commission_models.filter((m) => m !== "Not published").map((m) => m.toLowerCase());
+  const types = p.program_types.length ? p.program_types : [p.primary_type];
+  const bits: string[] = [];
+  bits.push(`${co} partner program for ${types.slice(0, 3).map((t) => t.toLowerCase()).join(", ")} partners.`);
+  if (p.tiers.length) bits.push(`${p.tiers.length} tier${p.tiers.length > 1 ? "s" : ""}: ${p.tiers.slice(0, 3).map((t: { name?: string } | string) => (typeof t === "string" ? t : t.name ?? "")).filter(Boolean).join(", ")}.`);
+  if (paid.length) bits.push(`${paid.slice(0, 2).join(" and ").replace(/^./, (c) => c.toUpperCase())}.`);
+  const feats = ["Deal registration", "Partner portal", "Training"].filter((f) => p.feature_tags.includes(f)).map((f) => f.toLowerCase());
+  if (feats.length) bits.push(`Includes ${feats.join(", ")}.`);
+  let description = bits.join(" ");
+  const tail = " How to join, from the official page.";
+  if (description.length + tail.length <= 158) description += tail;
+  if (description.length > 158) description = bits.slice(0, 3).join(" ").slice(0, 157).replace(/\s+\S*$/, "") + ".";
+  if (bits.length === 1) description = `${co} partner program: ${p.primary_type.toLowerCase()} partners, region, and how to join as published, with a link to the official page.`;
   return {
-    title: `${p.company} partner program | Partner2B Directory`,
-    description: `${p.company} ${p.primary_type.toLowerCase()} partner program: tiers, commission and region as published, with a link to the official page. Free on Partner2B Directory.`,
+    title,
+    description,
     alternates: { canonical: `/directory/${p.slug}` },
   };
 }
