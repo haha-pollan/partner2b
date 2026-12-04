@@ -34,6 +34,7 @@ export function Nav() {
           <div className="navmenu">
             <Item href="/directory" icon="directory" title="All programs" desc="Compare B2B partner programs side by side" onClick={close} />
             <Item href="/ai" icon="ai" title="AI programs" desc="Partner programs from AI companies" onClick={close} />
+            <Item href="/partner-programs" icon="directory" title="By category and type" desc="Browse programs by topic and benefit" onClick={close} />
           </div>
         </div>
         <Link href="/find-partners" className="ainav" onClick={close}>Find partners</Link>

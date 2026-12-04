@@ -9,6 +9,7 @@ import { companyDescription } from "@/lib/describe";
 import { Glyph } from "@/components/Tile";
 import { getPrograms, getProgram, getRelated, commissionLabel } from "@/lib/programs";
 import { isAi } from "@/lib/ai";
+import { hubForCategory } from "@/lib/hubs";
 import { BenefitIcon } from "@/components/BenefitIcon";
 
 export const revalidate = 604800;
@@ -50,7 +51,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
           <div style={{ fontSize: 15, fontWeight: 400, display: "flex", gap: 8, flexWrap: "wrap" }}>
             <Link href="/directory" style={{ textDecoration: "underline" }}>Directory</Link><span>/</span>
             {isAi(p) && (<><Link href="/ai" style={{ textDecoration: "underline" }}>AI programs</Link><span>/</span></>)}
-            <span>{p.product_category}</span><span>/</span><span>{p.company}</span>
+            {hubForCategory(p.product_category) ? <Link href={`/partner-programs/${hubForCategory(p.product_category)!.slug}`} style={{ textDecoration: "underline" }}>{p.product_category}</Link> : <span>{p.product_category}</span>}<span>/</span><span>{p.company}</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 28, marginTop: 28, flexWrap: "wrap" }}>
             <Tile type={p.primary_type} size={120} domain={p.domain} />

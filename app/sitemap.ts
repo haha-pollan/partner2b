@@ -3,6 +3,7 @@ import { getPrograms } from "@/lib/programs";
 import { getArticles } from "@/lib/articles";
 import { AI_CATEGORIES } from "@/lib/ai";
 import { TERMS } from "@/lib/glossary";
+import { HUBS } from "@/lib/hubs";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const all = await getPrograms();
@@ -15,6 +16,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: "https://partner2b.com/partner-roi-calculator" },
     { url: "https://partner2b.com/partner-compensation-calculator" },
     { url: "https://partner2b.com/partner-program-assessment" },
+    { url: "https://partner2b.com/partner-programs" },
+    ...HUBS.map((h) => ({ url: `https://partner2b.com/partner-programs/${h.slug}` })),
     { url: "https://partner2b.com/ai" },
     ...AI_CATEGORIES.map((c) => ({ url: `https://partner2b.com/ai/${c.slug}` })),
     { url: "https://partner2b.com/services" },
