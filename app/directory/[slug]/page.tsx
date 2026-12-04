@@ -36,8 +36,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const paid = p.commission_models.filter((m) => m !== "Not published").map((m) => m.toLowerCase());
   const types = p.program_types.length ? p.program_types : [p.primary_type];
   const bits: string[] = [];
-  bits.push(`${co} partner program for ${types.slice(0, 3).map((t) => t.toLowerCase()).join(", ")} partners.`);
-  if (p.tiers.length) bits.push(`${p.tiers.length} tier${p.tiers.length > 1 ? "s" : ""}: ${p.tiers.slice(0, 3).map((t) => t.replace(/\s*\(.*$/, "").trim()).filter(Boolean).join(", ")}.`);
+  bits.push(`${co} partner program for ${types.slice(0, 3).join(", ")} partners.`);
+  if (p.tiers.length) {
+    const names = p.tiers.slice(0, 3).map((t) => t.replace(/\s*\(.*$/, "").trim());
+    const short = names.every((n) => n.length > 0 && n.length <= 18);
+    bits.push(`${p.tiers.length} tier${p.tiers.length > 1 ? "s" : ""}${short ? `: ${names.join(", ")}` : ""}.`);
+  }
   if (paid.length) bits.push(`${paid.slice(0, 2).join(" and ").replace(/^./, (c) => c.toUpperCase())}.`);
   const feats = ["Deal registration", "Partner portal", "Training"].filter((f) => p.feature_tags.includes(f)).map((f) => f.toLowerCase());
   if (feats.length) bits.push(`Includes ${feats.join(", ")}.`);
