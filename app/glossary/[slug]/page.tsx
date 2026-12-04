@@ -5,6 +5,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { BuilderCta } from "@/components/BuilderCta";
 import { TERMS, termBySlug, termHref } from "@/lib/glossary";
+import { hubHref } from "@/lib/hubs";
 
 export const dynamicParams = false;
 
@@ -79,7 +80,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           ))}
           {t.link && (
             <p style={{ margin: "30px 0 0" }}>
-              <Link href={t.link.href} className="btn btn-s" style={{ display: "inline-block" }}>{t.link.label}</Link>
+              <Link href={hubHref(t.link.href)} className="btn btn-s" style={{ display: "inline-block" }}>{t.link.label}</Link>
             </p>
           )}
           <h2 style={{ margin: "52px 0 0", fontWeight: 400, fontSize: 24, letterSpacing: 0, color: accent }}>Common questions</h2>
