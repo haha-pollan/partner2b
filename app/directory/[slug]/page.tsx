@@ -22,6 +22,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = await getProgram(slug);
   if (!p) return {};
+  if (p.no_public_program) {
+    return {
+      title: `${p.company}: how to partner and who to contact | Partner2B Directory`,
+      description: `${p.company} works with partners but does not publish program terms. See what it does and get in touch through its official page. Free on Partner2B Directory.`,
+      alternates: { canonical: `/directory/${p.slug}` },
+    };
+  }
   return {
     title: `${p.company} partner program | Partner2B Directory`,
     description: `${p.company} ${p.primary_type.toLowerCase()} partner program: tiers, commission and region as published, with a link to the official page. Free on Partner2B Directory.`,
@@ -61,10 +68,11 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
             <span className="tag" style={{ background: "#ECECEE" }}>{p.region}</span>
             <span className="tag" style={{ background: "#ECECEE" }}>{p.product_category}</span>
             {p.commission_models.some((c) => c !== "Not published") && <span className="tag" style={{ background: "#ECECEE" }}>{commissionLabel(p)}</span>}
+            {p.no_public_program && <span className="tag" style={{ background: "#ECECEE" }}>Terms on request</span>}
           </div>
           <div style={{ marginTop: 36, display: "flex", gap: 10, flexWrap: "wrap", maxWidth: 800 }}>
             <a href={p.program_url} target="_blank" rel="noopener noreferrer" className="btn btn-s" style={{ display: "inline-block" }}>
-              Visit the official program page
+              {p.no_public_program ? `Contact ${p.company} about partnering` : "Visit the official program page"}
             </a>
           </div>
         </div>
@@ -77,6 +85,12 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
               <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0 }}>About {p.company}</h2>
               <p style={{ margin: "20px 0 0", maxWidth: 760, fontSize: 20, lineHeight: 1.6, fontWeight: 400 }}>{companyDescription(p)}</p>
             </section>
+            {p.no_public_program && (
+              <section style={{ marginBottom: 64 }}>
+                <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0 }}>How to partner with {p.company}</h2>
+                <p style={{ margin: "20px 0 0", maxWidth: 760, fontSize: 20, lineHeight: 1.6, fontWeight: 400 }}>{p.company} does not publish partner program terms such as tiers or commission. Agencies, consultancies and service firms usually agree the terms with each partner, so the way to learn more is to get in touch through their official page.</p>
+              </section>
+            )}
             {p.tiers.length > 0 && (
               <section>
                 <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0 }}>Partner tiers</h2>
@@ -120,17 +134,16 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
           </div>
 
           <aside className="facts cut" style={{ flex: "0 0 380px", maxWidth: "100%" }}>
-            <h2 style={{ fontWeight: 400, fontSize: 22, letterSpacing: 0 }}>Program facts</h2>
+            <h2 style={{ fontWeight: 400, fontSize: 22, letterSpacing: 0 }}>{p.no_public_program ? "Company facts" : "Program facts"}</h2>
             <dl style={{ margin: 0 }}>
-              <dt>Program type</dt><dd>{p.program_types.join(", ")}</dd>
+              <dt>{p.no_public_program ? "Partner type" : "Program type"}</dt><dd>{p.program_types.join(", ")}</dd>
               <dt>Product category</dt><dd>{p.product_category}</dd>
-              <dt>Commission</dt><dd>{commissionLabel(p)}</dd>
               <dt>Region</dt><dd>{p.region}</dd>
-              <dt>Partner tiers</dt><dd>{p.tiers.length ? p.tiers.join(", ") : "Not published"}</dd>
+              {p.no_public_program ? (<><dt>Terms</dt><dd>On request, contact the company</dd></>) : (<><dt>Commission</dt><dd>{commissionLabel(p)}</dd><dt>Partner tiers</dt><dd>{p.tiers.length ? p.tiers.join(", ") : "Not published"}</dd></>)}
               {p.requirements && (<><dt>Requirements</dt><dd>{p.requirements}</dd></>)}
               
             </dl>
-            <a href={p.program_url} target="_blank" rel="noopener noreferrer" className="btn btn-p" style={{ display: "block", marginTop: 28, textAlign: "center" }}>Explore partner program</a>
+            <a href={p.program_url} target="_blank" rel="noopener noreferrer" className="btn btn-p" style={{ display: "block", marginTop: 28, textAlign: "center" }}>{p.no_public_program ? "Get in touch" : "Explore partner program"}</a>
             <div style={{ marginTop: 24, paddingTop: 16, borderTop: "1px solid #3A3B40", fontSize: 13, lineHeight: 1.5, color: "#85868B" }}>
               <div>Information is compiled from open sources. <a href={p.program_url} target="_blank" rel="noopener noreferrer" style={{ color: "#B9BABD", textDecoration: "underline" }}>Official page</a></div>
               <div style={{ marginTop: 8 }}>Is this your program? <Link href={`/claim?listing=${p.slug}`} style={{ color: "#B9BABD", textDecoration: "underline" }}>Claim this listing</Link></div>

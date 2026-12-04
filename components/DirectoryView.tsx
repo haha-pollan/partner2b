@@ -181,7 +181,7 @@ export async function DirectoryView({ sp, pool, base, ai = false, h1, sub, befor
                     <div className="more">Read full details <span aria-hidden="true">→</span></div>
                   </div>
                   <div className="rowmeta" style={{ flex: "0 0 170px", fontSize: 14, color: "#6A6B71", fontWeight: 400, lineHeight: 1.5 }}>Program types<div style={{ fontSize: 17, color: "#0A0A0B", fontWeight: 400 }}>{p.program_types.slice(0, 2).join(", ")}{p.program_types.length > 2 ? ` +${p.program_types.length - 2}` : ""}</div></div>
-                  <div className="rowmeta" style={{ flex: "0 0 110px", fontSize: 14, color: "#6A6B71", fontWeight: 400, lineHeight: 1.5 }}>Partner tiers<div style={{ fontSize: 17, color: "#0A0A0B", fontWeight: 400 }}>{p.tiers.length > 0 ? `${p.tiers.length} ${p.tiers.length === 1 ? "tier" : "tiers"}` : "Not listed"}</div></div>
+                  <div className="rowmeta" style={{ flex: "0 0 110px", fontSize: 14, color: "#6A6B71", fontWeight: 400, lineHeight: 1.5 }}>Partner tiers<div style={{ fontSize: 17, color: "#0A0A0B", fontWeight: 400 }}>{p.tiers.length > 0 ? `${p.tiers.length} ${p.tiers.length === 1 ? "tier" : "tiers"}` : p.no_public_program ? "On request" : "Not listed"}</div></div>
                   <div className="arrow">→</div>
                 </Link>
               ))}
