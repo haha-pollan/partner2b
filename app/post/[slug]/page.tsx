@@ -5,7 +5,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { BuilderCta } from "@/components/BuilderCta";
 import { Cover } from "@/components/Cover";
-import { getArticle, getArticles, dateLabel } from "@/lib/articles";
+import { getArticle, getArticles, dateLabel, modifiedDate } from "@/lib/articles";
 import { enhance } from "@/lib/enhance";
 import { HUBS } from "@/lib/hubs";
 
@@ -62,11 +62,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
     return /\sid=/i.test(attrs) ? m : `<h2${attrs} id="${id}">${inner}</h2>`;
   });
   const url = `https://partner2b.com/post/${a.slug}`;
-  // Optional "Updated 9 December 2026" in the byline becomes dateModified (falls back to the published date)
-  const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-  const upd = html.match(/<p class="byline">[^<]*?Updated (\d{1,2}) ([A-Za-z]+) (\d{4})/i);
-  const mi = upd ? MONTHS.indexOf(upd[2].toLowerCase()) : -1;
-  const modified = upd && mi >= 0 ? `${upd[3]}-${String(mi + 1).padStart(2, "0")}-${upd[1].padStart(2, "0")}` : a.published_at;
+  const modified = modifiedDate(html, a.published_at);
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
