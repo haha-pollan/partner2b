@@ -20,14 +20,18 @@ const tally = (list: (string | null)[]) => {
 export default async function DiscoveryAnalytics() {
   await requireStaff();
   if (!adminConfigured()) return <div className="adm-card cut"><h1>Setup needed</h1></div>;
-  const [evs, reqs, sts] = await Promise.all([
+  const [evs, reqs, sts, bl] = await Promise.all([
     rows<Ev>("discovery_events?select=strategy_id,event,detail,created_at&order=created_at.desc&limit=20000"),
     rows<Req>("discovery_requests?select=strategy_id,created_at,when_needed,would_pay,partner_type&order=created_at.desc&limit=2000"),
     rows<St>("builder_strategies?select=id,company_name,category,created_at&order=created_at.desc&limit=5000"),
+    rows<{ k: string | null }>("builder_leads?select=k:inputs->>pdf_key&limit=5000"),
   ]);
   if (!evs || !reqs || !sts) return <><h1>Discovery analytics</h1><div className="adm-card cut"><p>The discovery tables could not be read. Run supabase/discovery_requests_v2.sql in the Supabase SQL editor.</p></div></>;
 
   const now = Date.now();
+  // A strategy that has a Program builder lead came from the builder. The rest were started by picking partner types directly.
+  const fromBuilder = new Set((bl ?? []).map((x) => x.k).filter(Boolean));
+  const builderN = sts.filter((x) => fromBuilder.has(x.id)).length, quickN = sts.length - builderN;
   const uniq = (ev: string) => new Set(evs.filter((e) => e.event === ev && e.strategy_id).map((e) => e.strategy_id)).size;
   const views = uniq("page_view"), more = uniq("see_more"), started = uniq("form_start");
   const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "-");
@@ -63,6 +67,14 @@ export default async function DiscoveryAnalytics() {
     <>
       <h1>Discovery analytics</h1>
       <p className="adm-sub">How visitors use Find my partners, from the strategy they built to the request for the full list. Page views and clicks are counted from 20 December 2026. Staff only.</p>
+
+      <div className="adm-card cut" style={{ marginBottom: 16 }}>
+        <div className="adm-card-head"><h2>Where strategies come from</h2></div>
+        <div className="adm-tu">
+          <div className="adm-tu-row"><span className="adm-tu-name">Built a program in the Program builder first</span><span className="adm-tu-bar"><i style={{ width: `${builderN ? Math.max(4, (builderN / Math.max(1, sts.length)) * 100) : 0}%` }} /></span><span className="adm-tu-v">{builderN}</span></div>
+          <div className="adm-tu-row"><span className="adm-tu-name">Picked partner types directly, no builder</span><span className="adm-tu-bar"><i style={{ width: `${quickN ? Math.max(4, (quickN / Math.max(1, sts.length)) * 100) : 0}%` }} /></span><span className="adm-tu-v">{quickN}</span></div>
+        </div>
+      </div>
 
       <div className="adm-card cut" style={{ marginBottom: 16 }}>
         <div className="adm-card-head"><h2>Funnel</h2><Link href="/admin/discovery">Test a strategy</Link></div>
@@ -112,11 +124,11 @@ export default async function DiscoveryAnalytics() {
         <div className="adm-card-head"><h2>By strategy</h2></div>
         <div style={{ overflowX: "auto" }}>
           <table className="adm-table">
-            <thead><tr><th>Company</th><th>Built</th><th>Page views</th><th>See more</th><th>Form started</th><th>Requested</th></tr></thead>
+            <thead><tr><th>Company</th><th>Source</th><th>Built</th><th>Page views</th><th>See more</th><th>Form started</th><th>Requested</th></tr></thead>
             <tbody>
               {sts.slice(0, 50).map((s) => {
                 const p = per.get(s.id);
-                return (<tr key={s.id}><td><Link href={`/admin/discovery?id=${s.id}`}>{s.company_name || "Unnamed"}</Link></td><td>{s.created_at.slice(0, 10)}</td><td>{p?.views ?? 0}</td><td>{p?.more ?? 0}</td><td>{p?.form ?? 0}</td><td>{requested.has(s.id) ? "Yes" : "No"}</td></tr>);
+                return (<tr key={s.id}><td><Link href={`/admin/discovery?id=${s.id}`}>{s.company_name || "Unnamed"}</Link></td><td>{fromBuilder.has(s.id) ? "Program builder" : "Picked types"}</td><td>{s.created_at.slice(0, 10)}</td><td>{p?.views ?? 0}</td><td>{p?.more ?? 0}</td><td>{p?.form ?? 0}</td><td>{requested.has(s.id) ? "Yes" : "No"}</td></tr>);
               })}
             </tbody>
           </table>
