@@ -9,7 +9,7 @@ export function LegalPage({ title, intro, sections }: { title: string; intro: st
       <main className="wrap" style={{ padding: "clamp(36px,9vw,64px) var(--margin) clamp(36px,9vw,96px)" }}>
         <div style={{ maxWidth: 760 }}>
           {sections.map((s, i) => (
-            <section key={s.h} style={{ marginTop: i === 0 ? 0 : 44 }}>
+            <section key={s.h} id={s.h.toLowerCase().replace(/[^a-z0-9]+/g, "-")} style={{ marginTop: i === 0 ? 0 : 44 }}>
               <h2 style={{ fontWeight: 400, fontSize: 22, letterSpacing: 0 }}>
                 {i + 1}. {s.h}
               </h2>

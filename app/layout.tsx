@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { JsonLd, ORG, SITE } from "@/components/JsonLd";
 import { PostHog } from "@/components/PostHog";
+import { CookieConsent } from "@/components/CookieConsent";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://partner2b.com"),
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <JsonLd data={{ "@context": "https://schema.org", "@graph": [ORG, { "@type": "WebSite", "@id": `${SITE}/#website`, url: SITE, name: "Partner2B", publisher: { "@id": `${SITE}/#organization` } }] }} />
         <PostHog />
+        <CookieConsent />
         <div className="ground">{children}</div>
       </body>
     </html>
