@@ -228,7 +228,7 @@ export default async function Dashboard() {
       </div>
 
       <section className="adm-card cut">
-        <div className="adm-card-head"><h2>Partner discovery</h2><Link href="/admin/discovery">Open</Link></div>
+        <div className="adm-card-head"><h2>Partner discovery</h2><Link href="/admin/discovery-analytics">Full analytics</Link></div>
         {!dOk ? <div className="adm-empty">Discovery tables could not be read.</div> : (
           <>
             <div className="adm-tu">
