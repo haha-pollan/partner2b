@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Submit a program | Partner2B Directory",
   description: "Submit a B2B partner program to the free Partner2B Directory. Share the official program page and we will review it before it goes live.",
   alternates: { canonical: "/submit" },
+  robots: { index: false, follow: true },
 };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ listing?: string }> }) {

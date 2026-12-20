@@ -38,8 +38,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const bits: string[] = [];
   bits.push(`${co} partner program for ${types.slice(0, 3).join(", ")} partners.`);
   if (p.tiers.length) {
-    const names = p.tiers.slice(0, 3).map((t) => t.replace(/\s*\(.*$/, "").trim());
-    const short = names.every((n) => n.length > 0 && n.length <= 18);
+    const names = p.tiers.map((t) => t.replace(/\s*\(.*$/, "").trim());
+    const short = p.tiers.length <= 3 && names.every((n) => n.length > 0 && n.length <= 18);
     bits.push(`${p.tiers.length} tier${p.tiers.length > 1 ? "s" : ""}${short ? `: ${names.join(", ")}` : ""}.`);
   }
   if (paid.length) bits.push(`${paid.slice(0, 2).join(" and ").replace(/^./, (c) => c.toUpperCase())}.`);
