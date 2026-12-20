@@ -10,6 +10,7 @@ import { getPrograms } from "@/lib/programs";
 import { adminConfigured, db } from "@/lib/admin/session";
 import { AI_CATEGORIES, inCat, aiOnly, aiIsNew } from "@/lib/ai";
 import { builderIsNew } from "@/lib/launch";
+import { getArticles } from "@/lib/articles";
 
 export const revalidate = 604800;
 export const metadata: Metadata = {
@@ -37,6 +38,15 @@ const STEPS = [
 
 export default async function Home() {
   const all = await getPrograms();
+  const GUIDE_SLUGS = [
+    "what-is-a-b2b-partner-program",
+    "your-guide-to-marketing-development-funds-mdf",
+    "direct-vs.-indirect-sales-best-model-for-b2b-growth",
+    "building-a-partnership-strategy-in-7-steps",
+    "the-best-places-to-find-b2b-partners-and-what-most-platforms-get-wrong",
+    "deal-registration-how-it-works-for-partner-programs",
+  ];
+  const guides = await getArticles().then((a) => GUIDE_SLUGS.map((g) => a.find((x) => x.slug === g)).filter(Boolean) as Awaited<ReturnType<typeof getArticles>>).catch(() => []);
   let findSample: { id: number; name: string; description: string | null }[] = [];
   if (adminConfigured()) {
     try {
@@ -197,6 +207,23 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {/* Popular guides */}
+      {guides.length > 0 && (
+        <section style={{ padding: "0 0 170px" }}>
+          <div className="wrap">
+            <h2 className="sectitle">Popular guides</h2>
+            <div style={{ marginTop: 40, maxWidth: 860 }}>
+              {guides.map((g) => (
+                <Link key={g.slug} href={`/post/${g.slug}`} style={{ display: "block", borderTop: "2px solid #ECECEE", padding: "20px 0", fontSize: 20, lineHeight: 1.4 }}>{g.title}</Link>
+              ))}
+              <div style={{ borderTop: "2px solid #ECECEE", paddingTop: 28 }}>
+                <Link href="/post" className="btn btn-s">All articles</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* For partners / For vendors */}
       <section className="splitwrap">
