@@ -2,7 +2,7 @@
 export const LEGAL = {
   site: "Partner2B (partner2b.com)",
   email: "hello@partner2b.com",
-  updated: "November 23, 2026",
+  updated: "December 20, 2026",
 };
 
 export type Section = { h: string; p: string[] };
@@ -25,6 +25,7 @@ export const PRIVACY: Section[] = [
       "When you subscribe to the newsletter in the footer, we collect your email address, the page you subscribed from and the page that referred you.",
       "When you use the Submit, Claim or Report forms, we collect what you type into them: your name, work email address, role, the company and program you are writing about, links you provide, and your message. For the Report form, your email address is optional.",
       "We measure how the site is used with PostHog, a web analytics service hosted in the European Union. It records which pages are viewed, the page you came from, your browser and device type and your approximate country. It does not use cookies, does not store anything on your device and does not record your screen or your typing.",
+      "If you accept analytics cookies in the banner, we also use Google Analytics 4. It sets cookies on your device and records which pages you view, the page you came from, how long you stay, your browser and device type and your approximate location, and it sends this data to Google. If you decline or ignore the banner, Google Analytics is not loaded.",
       "Our hosting provider records technical data when you visit, such as your IP address, browser type, pages requested and the time of the request. This is kept in server logs for security and to keep the site running.",
       "The directory itself is built from information that companies publish about their partner programs. It describes companies and their programs, not individuals.",
     ],
@@ -38,7 +39,8 @@ export const PRIVACY: Section[] = [
       "We use Partner program assessment details to show you the full result and to contact you about it. The basis is your consent, which you give by ticking the box on the form, and you can withdraw it at any time by emailing us.",
       "We use newsletter email addresses to send you the Partner2B newsletter. The basis is your consent, which you give by ticking the box in the footer form. You can withdraw it at any time by emailing us, and we will remove you from the list.",
       "We use form data to review submissions, verify that a person is authorized to claim a listing, correct or remove information, and reply to you. The basis is our legitimate interest in keeping the directory accurate (GDPR Article 6(1)(f)), and, where you ask us to act on a request, steps taken at your request.",
-      "We use usage statistics to understand which pages are useful and to improve the site. The basis is our legitimate interest in doing so, and the statistics are not used to identify you.",
+      "We use cookieless usage statistics to understand which pages are useful and to improve the site. The basis is our legitimate interest in doing so, and the statistics are not used to identify you.",
+      "We use Google Analytics only if you accept it in the cookie banner. The basis is your consent, and you can withdraw it at any time with the Cookie settings link in the footer of every page.",
       "We use server logs to secure and operate the site. The basis is our legitimate interest in doing so.",
       "We do not sell personal data and we do not use it for advertising.",
     ],
@@ -46,7 +48,7 @@ export const PRIVACY: Section[] = [
   {
     h: "Who we share it with",
     p: [
-      "We use service providers to run the site: Vercel for hosting, Supabase for the database where submissions are stored and PostHog for usage statistics. The Program builder sends the company details you enter to OpenAI so that it can write your report. These providers process data on our behalf and only for that purpose. We may also use an email service to send you replies and to notify us of new submissions.",
+      "We use service providers to run the site: Vercel for hosting, Supabase for the database where submissions are stored and PostHog for usage statistics. If you accept analytics cookies, Google provides Google Analytics. The Program builder sends the company details you enter to OpenAI so that it can write your report. These providers process data on our behalf and only for that purpose. We may also use an email service to send you replies and to notify us of new submissions.",
       "We may disclose data if the law requires it. We do not share form data with other companies for their own use.",
       "If you submit or claim a listing, the program details you provide may be published in the directory. Your name and email address are not published.",
     ],
@@ -66,7 +68,8 @@ export const PRIVACY: Section[] = [
   {
     h: "Cookies",
     p: [
-      "We do not use cookies for analytics, advertising or tracking. Our usage statistics work without cookies or other identifiers stored on your device. If this changes, we will update this page and ask for your consent where the law requires it.",
+      "We do not use cookies for advertising. Our own usage statistics work without cookies or other identifiers stored on your device.",
+      "If you click Accept in the cookie banner, we load Google Analytics, which sets the cookies _ga and _ga_ followed by an identifier. They last up to two years and tell Google Analytics whether you are a returning visitor. If you click Decline or do not answer, Google Analytics is not loaded and these cookies are not set. We remember your choice in your browser storage. You can change it at any time with the Cookie settings link in the footer; choosing Decline there stops Google Analytics and removes its cookies.",
     ],
   },
   {

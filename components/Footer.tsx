@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { AI_CATEGORIES } from "@/lib/ai";
 import { NewsletterForm } from "./NewsletterForm";
+import { CookieSettingsLink } from "./CookieConsent";
 
 const TYPES = ["Reseller", "Referral", "Technology", "Services", "MSP", "OEM or white label"];
 
@@ -61,6 +62,7 @@ export function Footer() {
         <span>© 2026 Partner2B</span>
         <span style={{ display: "flex", gap: 22 }}>
           <Link href="/privacy">Privacy</Link>
+          <CookieSettingsLink />
           <Link href="/terms">Terms</Link>
         </span>
       </div>
