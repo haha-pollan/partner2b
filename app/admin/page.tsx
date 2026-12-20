@@ -19,6 +19,9 @@ const TOOLS: [string, string][] = [
 type Sub = { id: number; created_at: string; kind: string; status: string | null; company: string | null; listing: string | null; name: string | null };
 type Lead = { created_at: string; email: string };
 type Prog = { id: number; slug: string; company: string; product_category: string | null; description: string | null; company_description: string | null; commission_models: string[] | null; published: boolean };
+type DEvent = { strategy_id: string | null; event: string; created_at: string };
+type DReq = { created_at: string; would_pay: string | null; when_needed: string | null };
+type DStrat = { id: string; created_at: string };
 type Log = { at: string; staff_email: string; action: string; target: string | null };
 
 async function rows<T>(path: string): Promise<T[] | null> {
@@ -47,11 +50,14 @@ export default async function Dashboard() {
   if (!adminConfigured()) return <div className="adm-card cut"><h1>Setup needed</h1><p className="adm-sub">SUPABASE_SERVICE_ROLE_KEY is not set.</p></div>;
   const isSuper = staff.role === "super_admin";
 
-  const [toolCounts, subs, progs, log, ...leadSets] = await Promise.all([
+  const [toolCounts, subs, progs, log, dEvents, dReqs, dStrats, ...leadSets] = await Promise.all([
     Promise.all(TOOL_DEFS.map((t) => count(t.table, t.filter))),
     rows<Sub>("submissions?select=id,created_at,kind,status,company,listing,name&order=created_at.asc&limit=5000"),
     fetchAll<Prog>("programs?select=id,slug,company,product_category,description,company_description,commission_models,published&order=id.asc").catch(() => null),
     rows<Log>(`admin_log?select=at,staff_email,action,target&order=at.desc&limit=8${isSuper ? "" : `&staff_email=eq.${encodeURIComponent(staff.email)}`}`),
+    rows<DEvent>("discovery_events?select=strategy_id,event,created_at&order=created_at.desc&limit=20000"),
+    rows<DReq>("discovery_requests?select=created_at,would_pay,when_needed&order=created_at.desc&limit=2000"),
+    rows<DStrat>("builder_strategies?select=id,created_at&order=created_at.desc&limit=5000"),
     ...TOOLS.map(([t]) => rows<Lead>(`${t}?select=created_at,email&order=created_at.desc&limit=1000`)),
   ]);
 
@@ -81,6 +87,24 @@ export default async function Dashboard() {
   });
   const max = Math.max(1, ...days.map((x) => x.n));
   const total30 = days.reduce((a, x) => a + x.n, 0);
+
+  // Partner discovery: the funnel from a saved strategy to a request for the full list
+  const dOk = dEvents !== null && dReqs !== null && dStrats !== null;
+  const since7 = now - 7 * DAY;
+  const evAll = dEvents ?? [], reqAll = dReqs ?? [], stAll = dStrats ?? [];
+  const uniq = (list: DEvent[], ev: string) => new Set(list.filter((e) => e.event === ev && e.strategy_id).map((e) => e.strategy_id)).size;
+  const in7 = (iso: string) => new Date(iso).getTime() >= since7;
+  const funnel = (ev: DEvent[], rq: DReq[], st: DStrat[]) => [
+    { label: "Strategies built", n: st.length },
+    { label: "Opened the Find my partners page", n: uniq(ev, "page_view") },
+    { label: "Clicked See more", n: uniq(ev, "see_more") },
+    { label: "Started the request form", n: uniq(ev, "form_start") },
+    { label: "Asked for the full list", n: rq.length },
+  ];
+  const dAll = funnel(evAll, reqAll, stAll);
+  const d7 = funnel(evAll.filter((e) => in7(e.created_at)), reqAll.filter((r) => in7(r.created_at)), stAll.filter((x) => in7(x.created_at)));
+  const dMax = Math.max(1, ...dAll.map((x) => x.n));
+  const dTracking = evAll.length > 0;
 
   const toolUse = TOOL_DEFS.map((t, i) => ({ ...t, n: toolCounts[i] }));
   const toolTotal = toolUse.some((t) => t.n === null) ? null : toolUse.reduce((a, t) => a + (t.n ?? 0), 0);
@@ -202,6 +226,24 @@ export default async function Dashboard() {
           <p className="adm-seg-note">Published programs by product category</p>
         </section>
       </div>
+
+      <section className="adm-card cut">
+        <div className="adm-card-head"><h2>Partner discovery</h2><Link href="/admin/discovery">Open</Link></div>
+        {!dOk ? <div className="adm-empty">Discovery tables could not be read.</div> : (
+          <>
+            <div className="adm-tu">
+              {dAll.map((x, i) => (
+                <div key={x.label} className="adm-tu-row">
+                  <span className="adm-tu-name">{x.label}</span>
+                  <span className="adm-tu-bar"><i style={{ width: `${x.n ? Math.max(4, (x.n / dMax) * 100) : 0}%` }} /></span>
+                  <span className="adm-tu-v">{x.n}<span className="adm-sub"> ({d7[i].n} this week)</span></span>
+                </div>
+              ))}
+            </div>
+            <p className="adm-seg-note">{dTracking ? "Counted by strategy, all time. Page views and clicks are counted from 20 December 2026." : "Page views and clicks are counted from 20 December 2026. None yet."}</p>
+          </>
+        )}
+      </section>
 
       <section className="adm-card cut">
           <div className="adm-card-head"><h2>Latest tool users</h2><Link href="/admin/tools">All tools</Link></div>
