@@ -6,6 +6,8 @@ import { Footer } from "@/components/Footer";
 import { BuilderCta } from "@/components/BuilderCta";
 import { TERMS, termBySlug, termHref } from "@/lib/glossary";
 import { hubHref } from "@/lib/hubs";
+import { GuideLinks } from "@/components/GuideLinks";
+import { glossGuides } from "@/lib/guides";
 
 export const dynamicParams = false;
 
@@ -90,6 +92,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <p style={{ margin: "10px 0 0", fontSize: 18, lineHeight: 1.65, color: "#ECECEE" }}>{a}</p>
             </div>
           ))}
+          {!ai && <GuideLinks slugs={glossGuides(t.slug)} accent={accent} />}
           {rel.length > 0 && (
             <>
               <h2 style={{ margin: "52px 0 0", fontWeight: 400, fontSize: 24, letterSpacing: 0, color: accent }}>Related terms</h2>

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { BuilderCta } from "@/components/BuilderCta";
+import { GuideLinks } from "@/components/GuideLinks";
+import { hubGuides } from "@/lib/guides";
 import { AiRow } from "@/components/AiRow";
 import { getPrograms } from "@/lib/programs";
 import { HUBS, hubBySlug, hubFacts, hubFaqs, hubParam, inHub } from "@/lib/hubs";
@@ -80,6 +82,9 @@ export default async function HubPage({ params }: { params: Promise<{ slug: stri
                 <p style={{ margin: "10px 0 0", fontSize: 19, lineHeight: 1.6, fontWeight: 400 }}>{x.a}</p>
               </div>
             ))}
+          </section>
+          <section style={{ marginTop: 56 }}>
+            <GuideLinks slugs={hubGuides(h.slug)} mt={0} />
           </section>
           <section style={{ marginTop: 56 }}>
             <h2 style={{ fontWeight: 400, fontSize: 26, letterSpacing: 0 }}>More to browse</h2>
