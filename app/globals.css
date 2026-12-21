@@ -448,3 +448,5 @@ button{font-family:inherit}
 .toc a:hover{color:#5B3FE0}
 @media(max-width:1100px){.toc{display:none}}
 @media(max-width:760px){.paper .prose{font-size:18px}}
+
+.prose .byline{margin:56px 0 0;padding-top:20px;border-top:2px solid var(--g200);font-size:15px;line-height:1.5;color:var(--g500)}
