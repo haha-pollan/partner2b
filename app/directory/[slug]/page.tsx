@@ -156,7 +156,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
               <dt>{p.no_public_program ? "Partner type" : "Program type"}</dt><dd>{p.program_types.join(", ")}</dd>
               <dt>Product category</dt><dd>{p.product_category}</dd>
               <dt>Region</dt><dd>{p.region}</dd>
-              {p.no_public_program ? (<><dt>Terms</dt><dd>On request, contact the company</dd></>) : (<><dt>Commission</dt><dd>{commissionLabel(p)}</dd><dt>Partner tiers</dt><dd>{p.tiers.length ? p.tiers.join(", ") : "Not published"}</dd></>)}
+              {p.no_public_program ? (<><dt>Terms</dt><dd>On request, contact the company</dd></>) : (<><dt>Commission</dt><dd>{p.commission_models.some((c) => c !== "Not published") ? commissionLabel(p) : "Provided by the company"}</dd><dt>Partner tiers</dt><dd>{p.tiers.length ? p.tiers.join(", ") : "Provided by the company"}</dd></>)}
               {p.requirements && (<><dt>Requirements</dt><dd>{p.requirements}</dd></>)}
               
             </dl>
