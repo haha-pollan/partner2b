@@ -194,6 +194,19 @@ const PINNED: Record<string, { tpl: Tpl; accent: string }> = {
       ],
     },
   },
+  "how-many-partners-do-you-need-to-hit-your-revenue-goal": {
+    accent: "#6FA8FF",
+    tpl: { // a funnel narrowing from many companies to a few active partners
+      tag: "Partner capacity",
+      layers: (_r, a) => [
+        [mix(BG, "#85868B", 0.3), blk(3, 2, 18, 2)],
+        [mix(BG, "#85868B", 0.5), blk(5, 5, 14, 2)],
+        [mix(BG, a, 0.55), blk(8, 8, 8, 2)],
+        [a, blk(10, 11, 4, 2)],
+        [LIME, blk(11, 13, 2, 1)],
+      ],
+    },
+  },
 };
 
 export function buildCover(slug: string, title: string, i: number) {
