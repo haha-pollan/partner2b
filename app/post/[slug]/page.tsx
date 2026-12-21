@@ -53,7 +53,10 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
     : [];
   // Give every h2 an anchor id and build the "In this article" list from them
   const toc: { id: string; title: string }[] = [];
-  const body = enhance(html).replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (m, attrs: string, inner: string) => {
+  // The byline moves into the page header instead of floating inside the text
+  const bylineP = html.match(/<p class="byline">([\s\S]*?)<\/p>/i);
+  const bylineText = bylineP ? plain(bylineP[1]) : "";
+  const body = enhance(bylineP ? html.replace(bylineP[0], "") : html).replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (m, attrs: string, inner: string) => {
     const title = plain(inner);
     if (!title) return m;
     let id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "section";
@@ -89,7 +92,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
             <div style={{ flex: "1 1 520px", maxWidth: 760 }}>
               <Link href="/post" className="pill">All articles</Link>
               <h1 style={{ margin: "20px 0 0", fontWeight: 400, fontSize: "clamp(23px,2.9vw,40px)", letterSpacing: 0, lineHeight: 1.05 }}>{a.title}</h1>
-              <p style={{ margin: "18px 0 0", fontSize: 16, fontWeight: 400 }}>{dateLabel(a.published_at)}</p>
+              <p style={{ margin: "18px 0 0", fontSize: 16, fontWeight: 400 }}>{bylineText || dateLabel(a.published_at)}</p>
             </div>
             <div style={{ flex: "0 0 380px", maxWidth: "100%", transform: "rotate(2deg)", marginTop: 16 }}>
               <Cover slug={a.slug} title={a.title} i={idx < 0 ? 0 : idx} />
