@@ -53,7 +53,11 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
     : [];
   // Give every h2 an anchor id and build the "In this article" list from them
   const toc: { id: string; title: string }[] = [];
-  const body = enhance(html).replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (m, attrs: string, inner: string) => {
+  // The byline moves from the top of the text to a quiet line at the end
+  const bylineP = html.match(/<p class="byline">([\s\S]*?)<\/p>/i);
+  const bylineText = bylineP ? plain(bylineP[1]) : "";
+  const body0 = enhance(bylineP ? html.replace(bylineP[0], "") : html);
+  const body = (bylineP ? body0 + `<p class="byline">${bylineText}</p>` : body0).replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (m, attrs: string, inner: string) => {
     const title = plain(inner);
     if (!title) return m;
     let id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "section";

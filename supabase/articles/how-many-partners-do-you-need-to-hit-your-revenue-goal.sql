@@ -8,9 +8,10 @@ values (
   'How many partners do you need to hit your B2B revenue goal?',
   '2026-12-21',
   'Work backwards from your revenue goal to deals, active partners, signed partners and companies to contact, with a worked example and a calculator.',
-  $article$<p><strong>TL;DR</strong> Work backwards from the revenue goal. Divide by deal size to get deals. Divide by what one active partner closes in the months you have left to get active partners. Divide by the activation rate to get signed partners. In the worked example below, a <mark>$1,000,000</mark> goal needs about <mark>25</mark> active partners, which means about <mark>72</mark> signed partners, which means contacting somewhere between <mark>2,400</mark> and <mark>14,100</mark> companies, depending on how well the list is targeted. Most plans stop at a partner count and skip the steps that make it real.</p>
+  $article$<p><strong>TL;DR</strong> Work backwards from the revenue goal. Divide by deal size to get deals. Divide by what one active partner closes in the months you have left to get active partners. Divide by the activation rate to get signed partners. In the worked example below, a $1,000,000 goal needs about 25 active partners, which means about 72 signed partners, which means contacting somewhere between 2,400 and 14,100 companies, depending on how well the list is targeted. Most plans stop at a partner count and skip the steps that make it real.</p>
+<!--no-glance-->
 <p class="byline">By Elena Zap, founder of Partner2B. Published 21 December 2026.</p>
-<blockquote><p><strong>Partner capacity planning</strong> is working backwards from a revenue goal to the number of partners you need to contact, sign and activate to reach it.</p></blockquote>
+<p><strong>Partner capacity planning</strong> is working backwards from a revenue goal to the number of partners you need to contact, sign and activate to reach it.</p>
 <h2>The short answer</h2>
 <p>There is no standard number of partners. The number depends on five things: your goal, your average deal size, how many deals one active partner closes in a year, how long a deal takes to close, and what share of signed partners ever become active. Change any one of them and the answer moves a lot.</p>
 <p>What does not work is picking a round number, such as 50 or 100 partners, and hoping. A signed partner is not revenue. An active partner is the unit that produces deals, and you recruit more signed partners than active ones.</p>

@@ -90,6 +90,8 @@ export function enhance(html: string): string {
   let out = html.replace(/<h([2-4])[^>]*>(?:\s|&nbsp;|<br\s*\/?>|<\/?(?:strong|b|em|span)[^>]*>)*<\/h\1>/gi, "");
   // TL;DR callout
   out = out.replace(/^\s*<p>\s*<strong>\s*(TL;?DR:?)\s*<\/strong>\s*([\s\S]*?)<\/p>/i, (_m, label, rest) => `<div class="callout"><span class="callout-label">${label.replace(/:$/, "")}</span><p>${rest.trim()}</p></div>`);
+  // An article can opt out of the generated "At a glance" card with <!--no-glance-->
+  if (/<!--\s*no-glance\s*-->/i.test(out)) return out;
   const ig = infographic(out);
   if (!ig) return out;
   const i = out.search(/<h2[\s>]/i);
