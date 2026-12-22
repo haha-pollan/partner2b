@@ -96,8 +96,11 @@ const monthYear = (d: string) => new Date(d).toLocaleDateString("en-GB", { month
 // Tags shown on a listing page. "company" is the strong one: the terms came from the company itself.
 export function listingTags(p: Program): { label: string; kind: "company" | "plain" }[] {
   const out: { label: string; kind: "company" | "plain" }[] = [];
-  if (p.company_updated_at) out.push({ label: `Updated by the company, ${monthYear(p.company_updated_at)}`, kind: "company" });
-  if (p.verification_status === "verified" && p.verified_at) out.push({ label: `Checked ${monthYear(p.verified_at)}`, kind: "plain" });
+  // Every listing shows where its terms come from and whether we checked the official page
+  out.push(p.company_updated_at
+    ? { label: `Updated by the company, ${monthYear(p.company_updated_at)}`, kind: "company" }
+    : { label: "Compiled from public sources", kind: "plain" });
+  out.push({ label: p.verification_status === "verified" && p.verified_at ? `Checked ${monthYear(p.verified_at)}` : "Not yet checked", kind: "plain" });
   if (p.no_public_program) out.push({ label: "Terms not published", kind: "plain" });
   return out;
 }
