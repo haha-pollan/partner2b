@@ -11,7 +11,7 @@ export function draftReply(s: Sub, listingUrl: string): { subject: string; body:
   if (s.kind === "submit" && s.status === "added") {
     return {
       subject: `${what} is now listed on Partner2B`,
-      body: `Hi ${first},\n\nThank you for submitting ${what}. The listing is now live: ${listingUrl}\n\nYou can ask us to update it or claim it at any time at https://partner2b.com/claim.${sign}`,
+      body: `Hi ${first},\n\nThank you for submitting ${what}. The listing is now live: ${listingUrl}\n\nYou can ask us to update it at any time at https://partner2b.com/claim.${sign}`,
     };
   }
   if (s.kind === "submit" && s.status === "rejected") {

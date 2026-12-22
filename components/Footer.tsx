@@ -53,7 +53,7 @@ export function Footer() {
               <Link href="/about-us">About</Link>
               <Link href="/contact">Contact</Link>
               <Link href="/submit">Submit a program</Link>
-              <Link href="/claim">Claim a listing</Link>
+              <Link href="/claim">Update a listing</Link>
             </div>
           </div>
         </div>
