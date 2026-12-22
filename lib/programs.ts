@@ -20,6 +20,7 @@ export type Program = {
   requirements: string | null;
   how_it_works: string[] | null;
   no_public_program: boolean;
+  company_updated_at?: string | null;
 };
 
 // The publishable key is designed to be public. Row level security in Supabase
@@ -30,7 +31,7 @@ export const KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY ?? "sb_publishable_jKho5
 // Pages built from these reads are kept for 7 days and rebuilt on every deploy or admin edit.
 // Full row, used on a single program page.
 const COLS =
-  "id,slug,company,product_note,product_category,program_types,primary_type,commission_models,feature_tags,region,program_url,domain,description,tiers,benefits,verification_status,verified_at,company_description,requirements,how_it_works,no_public_program";
+  "id,slug,company,product_note,product_category,program_types,primary_type,commission_models,feature_tags,region,program_url,domain,description,tiers,benefits,verification_status,verified_at,company_description,requirements,how_it_works,no_public_program,company_updated_at";
 
 // Lists need much less than a program page. The long fields below are left out of the
 // list query (and filled with empty values), which keeps the cached payload small.
@@ -88,4 +89,15 @@ export function verifiedLabel(p: Program): string {
     return new Date(p.verified_at).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
   }
   return "Not yet";
+}
+
+const monthYear = (d: string) => new Date(d).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+
+// Tags shown on a listing page. "company" is the strong one: the terms came from the company itself.
+export function listingTags(p: Program): { label: string; kind: "company" | "plain" }[] {
+  const out: { label: string; kind: "company" | "plain" }[] = [];
+  if (p.company_updated_at) out.push({ label: `Updated by the company, ${monthYear(p.company_updated_at)}`, kind: "company" });
+  if (p.verification_status === "verified" && p.verified_at) out.push({ label: `Checked ${monthYear(p.verified_at)}`, kind: "plain" });
+  if (p.no_public_program) out.push({ label: "Terms not published", kind: "plain" });
+  return out;
 }

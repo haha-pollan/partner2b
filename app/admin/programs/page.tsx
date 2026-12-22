@@ -4,7 +4,7 @@ import { db, requireStaff } from "@/lib/admin/session";
 export const dynamic = "force-dynamic";
 const PAGE = 50;
 
-type Row = { id: number; slug: string; company: string; product_category: string; primary_type: string; published: boolean };
+type Row = { id: number; slug: string; company: string; product_category: string; primary_type: string; published: boolean; verified_at: string | null };
 
 export default async function Programs({ searchParams }: { searchParams: Promise<{ q?: string; show?: string; p?: string }> }) {
   await requireStaff();
@@ -14,8 +14,13 @@ export default async function Programs({ searchParams }: { searchParams: Promise
   let filter = term ? `&company=ilike.*${encodeURIComponent(term)}*` : "";
   if (show === "published") filter += "&published=eq.true";
   if (show === "unpublished") filter += "&published=eq.false";
-  const r = await db(`programs?select=id,slug,company,product_category,primary_type,published&order=company.asc&limit=${PAGE}&offset=${(page - 1) * PAGE}${filter}`, { headers: { Prefer: "count=exact" } });
+  const r = await db(`programs?select=id,slug,company,product_category,primary_type,published,verified_at&order=company.asc&limit=${PAGE}&offset=${(page - 1) * PAGE}${filter}`, { headers: { Prefer: "count=exact" } });
   const rows: Row[] = r.ok ? await r.json() : [];
+  // Needs review (internal): an open update request from the company, or a check older than a year
+  const reqRes = await db("submissions?select=listing&kind=eq.claim&or=(status.is.null,status.eq.new,status.eq.in_review)&limit=500");
+  const open = new Set<string>(reqRes.ok ? ((await reqRes.json()) as { listing: string | null }[]).map((x) => x.listing ?? "") : []);
+  const yearAgo = Date.now() - 365 * 86400000;
+  const review = (x: Row) => (open.has(x.slug) ? "Update requested" : x.verified_at && new Date(x.verified_at).getTime() < yearAgo ? "Check is over a year old" : "");
   const total = Number((r.headers.get("content-range") || "").split("/")[1]) || rows.length;
   const pages = Math.max(1, Math.ceil(total / PAGE));
   const qs = (np: number) => `/admin/programs?q=${encodeURIComponent(term)}&show=${show}&p=${np}`;
@@ -40,7 +45,7 @@ export default async function Programs({ searchParams }: { searchParams: Promise
             <tr key={x.id}>
               <td><Link href={`/admin/programs/${x.id}`}>{x.company}</Link></td>
               <td>{x.product_category}</td><td>{x.primary_type}</td>
-              <td><span className={`adm-pill ${x.published ? "added" : "in_review"}`}>{x.published ? "Published" : "Unpublished"}</span></td>
+              <td><span className={`adm-pill ${x.published ? "added" : "in_review"}`}>{x.published ? "Published" : "Unpublished"}</span>{review(x) && <> <span className="adm-pill new">Needs review: {review(x)}</span></>}</td>
             </tr>
           ))}</tbody>
         </table>
