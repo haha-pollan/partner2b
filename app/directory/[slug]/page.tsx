@@ -7,7 +7,7 @@ import { BuilderCta } from "@/components/BuilderCta";
 import { Tile } from "@/components/Tile";
 import { companyDescription } from "@/lib/describe";
 import { Glyph } from "@/components/Tile";
-import { getPrograms, getProgram, getRelated, commissionLabel } from "@/lib/programs";
+import { getPrograms, getProgram, getRelated, commissionLabel, listingTags } from "@/lib/programs";
 import { isAi } from "@/lib/ai";
 import { hubForCategory } from "@/lib/hubs";
 import { BenefitIcon } from "@/components/BenefitIcon";
@@ -152,6 +152,13 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
 
           <aside className="facts cut" style={{ flex: "0 0 380px", maxWidth: "100%" }}>
             <h2 style={{ fontWeight: 400, fontSize: 22, letterSpacing: 0 }}>{p.no_public_program ? "Company facts" : "Program facts"}</h2>
+            {listingTags(p).length > 0 && (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+                {listingTags(p).map((t) => (
+                  <span key={t.label} style={{ display: "inline-block", padding: "5px 12px", borderRadius: 999, fontSize: 14, background: t.kind === "company" ? "#A8FF5C" : "#ECECEE", color: "#0A0A0B" }}>{t.label}</span>
+                ))}
+              </div>
+            )}
             <dl style={{ margin: 0 }}>
               <dt>{p.no_public_program ? "Partner type" : "Program type"}</dt><dd>{p.program_types.join(", ")}</dd>
               <dt>Product category</dt><dd>{p.product_category}</dd>
@@ -162,7 +169,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
             </dl>
             <a href={p.program_url} target="_blank" rel="noopener noreferrer" className="btn btn-p" style={{ display: "block", marginTop: 28, textAlign: "center" }}>{p.no_public_program ? "Get in touch" : "Explore partner program"}</a>
             <div style={{ marginTop: 24, paddingTop: 16, borderTop: "1px solid #3A3B40", fontSize: 13, lineHeight: 1.5, color: "#85868B" }}>
-              <div>Information is compiled from open sources. <a href={p.program_url} target="_blank" rel="noopener noreferrer" style={{ color: "#B9BABD", textDecoration: "underline" }}>Official page</a></div>
+              <div>{p.company_updated_at ? "Terms provided by the company." : "Information is compiled from open sources."} <a href={p.program_url} target="_blank" rel="noopener noreferrer" style={{ color: "#B9BABD", textDecoration: "underline" }}>Official page</a></div>
               <div style={{ marginTop: 8 }}>Is this your program? <Link href={`/claim?listing=${p.slug}`} style={{ color: "#B9BABD", textDecoration: "underline" }}>Update this listing</Link></div>
             </div>
           </aside>

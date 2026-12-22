@@ -4,7 +4,7 @@ import { ALL_CATEGORIES, COMMISSION_MODELS, FEATURE_TAGS, PROGRAM_TYPES } from "
 export type ProgramValues = {
   id?: number; company?: string; product_note?: string | null; product_category?: string; sub_category?: string | null; program_types?: string[]; primary_type?: string;
   commission_models?: string[]; feature_tags?: string[]; region?: string | null; program_url?: string; description?: string | null; tiers?: string[]; benefits?: string[];
-  requirements?: string | null; how_it_works?: string[] | null; company_description?: string | null; published?: boolean;
+  requirements?: string | null; how_it_works?: string[] | null; company_description?: string | null; published?: boolean; company_updated_at?: string | null; verified_at?: string | null;
 };
 
 const Checks = ({ name, options, value }: { name: string; options: string[]; value: string[] }) => (
@@ -71,6 +71,15 @@ export function ProgramForm({ action, v, from, submitLabel, isNew }: { action: (
       <textarea id="company_description" name="company_description" rows={3} className="field" defaultValue={v.company_description ?? ""} />
       <label htmlFor="requirements">Requirements or availability note (optional)</label>
       <textarea id="requirements" name="requirements" rows={2} className="field" defaultValue={v.requirements ?? ""} />
+      {!isNew && (
+        <>
+          <label htmlFor="company_updated_at">Updated by the company (date, leave empty if the terms are ours)</label>
+          <input id="company_updated_at" name="company_updated_at" type="date" className="field" style={{ maxWidth: 220 }} defaultValue={v.company_updated_at ?? ""} />
+          <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 14, color: "var(--ink)", fontSize: 16 }}>
+            <input type="checkbox" name="checked_today" /> We checked the official page today{v.verified_at ? ` (last checked ${new Date(v.verified_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })})` : ""}
+          </label>
+        </>
+      )}
       {!isNew && (
         <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 18, color: "var(--ink)", fontSize: 16 }}>
           <input type="checkbox" name="published" defaultChecked={!!v.published} /> Published on the website

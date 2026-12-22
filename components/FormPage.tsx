@@ -18,7 +18,7 @@ const CFG: Record<Kind, Cfg> = {
   claim: {
     title: "Update your listing", intro: "Found your program in the directory? Send us the correct terms and we will update the listing. It is free",
     badge: "Free", badgeSub: "to update a listing", card: "Your details",
-    steps: ["We check your request comes from a company email", "You tell us what to change", "We publish it and mark the listing as verified by the company"],
+    steps: ["We check your request comes from a company email", "You tell us what to change", "We publish it and mark the listing as updated by the company"],
     band: { a: "Program not listed? ", b: "Add it for free", sub: "Send the link to its official page", cta: "Submit a program", href: "/submit" },
   },
 };

@@ -28,6 +28,12 @@ function readProgram(f: FormData): { row: Record<string, unknown> } | { error: s
   row.region = row.region || "Global";
   row.domain = hostOf(url);
   row.published = f.get("published") === "on";
+  if (f.has("company_updated_at")) {
+    const d = String(f.get("company_updated_at") ?? "").trim();
+    if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) return { error: "Use a valid date for the company update." };
+    row.company_updated_at = d || null;
+  }
+  if (f.get("checked_today") === "on") { row.verification_status = "verified"; row.verified_at = new Date().toISOString(); }
   const text = [company, row.description, row.company_description, row.requirements, row.product_note, ...(row.tiers as string[]), ...(row.benefits as string[]), ...(row.how_it_works as string[])].join(" ");
   if (badCopy(text)) return { error: "Please remove dashes (use \"to\" or a comma) and exclamation marks from the text." };
   return { row };
