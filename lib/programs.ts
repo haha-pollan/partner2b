@@ -100,7 +100,7 @@ export function listingTags(p: Program): { label: string; kind: "company" | "pla
   out.push(p.company_updated_at
     ? { label: `Updated by the company, ${monthYear(p.company_updated_at)}`, kind: "company" }
     : { label: "Compiled from public sources", kind: "plain" });
-  out.push({ label: p.verification_status === "verified" && p.verified_at ? `Checked ${monthYear(p.verified_at)}` : "Not yet checked", kind: "plain" });
+  out.push({ label: p.verified_at ? `Checked ${monthYear(p.verified_at)}` : "Not yet checked", kind: "plain" });
   if (p.no_public_program) out.push({ label: "Terms not published", kind: "plain" });
   return out;
 }
