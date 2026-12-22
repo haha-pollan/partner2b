@@ -163,7 +163,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
             <a href={p.program_url} target="_blank" rel="noopener noreferrer" className="btn btn-p" style={{ display: "block", marginTop: 28, textAlign: "center" }}>{p.no_public_program ? "Get in touch" : "Explore partner program"}</a>
             <div style={{ marginTop: 24, paddingTop: 16, borderTop: "1px solid #3A3B40", fontSize: 13, lineHeight: 1.5, color: "#85868B" }}>
               <div>Information is compiled from open sources. <a href={p.program_url} target="_blank" rel="noopener noreferrer" style={{ color: "#B9BABD", textDecoration: "underline" }}>Official page</a></div>
-              <div style={{ marginTop: 8 }}>Is this your program? <Link href={`/claim?listing=${p.slug}`} style={{ color: "#B9BABD", textDecoration: "underline" }}>Claim this listing</Link></div>
+              <div style={{ marginTop: 8 }}>Is this your program? <Link href={`/claim?listing=${p.slug}`} style={{ color: "#B9BABD", textDecoration: "underline" }}>Update this listing</Link></div>
             </div>
           </aside>
         </div>
@@ -188,10 +188,10 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
       <div style={{ padding: "clamp(36px,9vw,90px) 0 clamp(36px,9vw,100px)" }}>
         <div className="wrap" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 32, flexWrap: "wrap" }}>
           <div>
-            <h2 style={{ fontWeight: 400, fontSize: 40, letterSpacing: 0, lineHeight: 1.05 }}>Is this your program? <span style={{ color: "#A8FF5C" }}>Claim it for free</span></h2>
-            <p style={{ margin: "16px 0 0", fontSize: 20, color: "#B9BABD" }}>Correct your terms and keep them current</p>
+            <h2 style={{ fontWeight: 400, fontSize: 40, letterSpacing: 0, lineHeight: 1.05 }}>Is this your program? <span style={{ color: "#A8FF5C" }}>Correct it for free</span></h2>
+            <p style={{ margin: "16px 0 0", fontSize: 20, color: "#B9BABD" }}>Fix your terms and keep them current</p>
           </div>
-          <Link href={`/claim?listing=${p.slug}`} className="btn btn-p">Claim this listing</Link>
+          <Link href={`/claim?listing=${p.slug}`} className="btn btn-p">Update this listing</Link>
         </div>
       </div>
       <script

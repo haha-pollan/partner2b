@@ -16,7 +16,7 @@ export default function Page() {
       <main className="wrap" style={{ padding: "clamp(36px,9vw,64px) var(--margin) clamp(36px,9vw,96px)" }}>
         <div style={{ maxWidth: 760 }}>
           <p style={{ margin: "0", fontSize: 18, lineHeight: 1.65, color: "#ECECEE" }}>
-            To add your program, use the <Link href="/submit" style={{ borderBottom: "1.5px solid #A8FF5C" }}>submission form</Link>. To take over a listing and correct its terms, <Link href="/claim" style={{ borderBottom: "1.5px solid #A8FF5C" }}>claim it</Link>.
+            To add your program, use the <Link href="/submit" style={{ borderBottom: "1.5px solid #A8FF5C" }}>submission form</Link>. To correct the terms of a listing, <Link href="/claim" style={{ borderBottom: "1.5px solid #A8FF5C" }}>update it</Link>.
           </p>
         </div>
       </main>

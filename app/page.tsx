@@ -184,7 +184,7 @@ export default async function Home() {
           <h2 className="sectitle">What every listing shows</h2>
           <div style={{ marginTop: 56, display: "flex", alignItems: "center", justifyContent: "center", gap: 28, flexWrap: "wrap" }}>
             <div className="lblcol" style={{ alignItems: "flex-end" }}>
-              <span className="chip">Type of program</span><span className="chip">Terms as published</span><span className="chip">Claim this listing</span>
+              <span className="chip">Type of program</span><span className="chip">Terms as published</span><span className="chip">Update this listing</span>
             </div>
             <div className="card cut" style={{ width: 620, maxWidth: "100%", padding: "28px 32px 38px", ["--c" as string]: "28px" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
@@ -198,7 +198,7 @@ export default async function Home() {
               ))}
               <div style={{ display: "flex", gap: 12, marginTop: 14, flexWrap: "wrap" }}>
                 <span className="btn btn-p btn-sm">Go to program</span>
-                <span className="btn btn-s btn-sm">Claim this listing</span>
+                <span className="btn btn-s btn-sm">Update this listing</span>
               </div>
             </div>
             <div className="lblcol" style={{ alignItems: "flex-start" }}>
@@ -234,8 +234,8 @@ export default async function Home() {
         </div>
         <div className="splitR" style={{ flex: "1 1 520px", padding: "96px 40px 96px 80px", color: "#fff" }}>
           <h2 style={{ fontSize: 44, lineHeight: 1.05 }}>For vendors</h2>
-          <p style={{ margin: "20px 0 0", fontSize: 19, lineHeight: 1.5, fontWeight: 400, color: "#ECECEE" }}>Claim your listing for free and keep your terms accurate.</p>
-          <Link href="/claim" className="btn btn-p" style={{ marginTop: 28 }}>Claim a listing</Link>
+          <p style={{ margin: "20px 0 0", fontSize: 19, lineHeight: 1.5, fontWeight: 400, color: "#ECECEE" }}>Update your listing for free and keep your terms accurate.</p>
+          <Link href="/claim" className="btn btn-p" style={{ marginTop: 28 }}>Update a listing</Link>
         </div>
       </section>
 
@@ -245,9 +245,9 @@ export default async function Home() {
           <div style={{ flex: "1 1 460px" }}>
             <h2 style={{ fontSize: 44, lineHeight: 1.1 }}>
               <span style={{ display: "block" }}>Run a partner program?</span>
-              <span style={{ display: "block", color: "#A8FF5C" }}>Claim your listing</span>
+              <span style={{ display: "block", color: "#A8FF5C" }}>Keep your listing accurate</span>
             </h2>
-            <p style={{ margin: "22px 0 0", fontSize: 19, lineHeight: 1.5, fontWeight: 400, color: "#ECECEE" }}>Claiming is free. Correct your terms and keep them current</p>
+            <p style={{ margin: "22px 0 0", fontSize: 19, lineHeight: 1.5, fontWeight: 400, color: "#ECECEE" }}>It is free. Correct your terms and keep them current</p>
           </div>
           <Link href="/claim" className="claimcard cut">
             {["Company name", "Program page URL", "Work email"].map((k) => (
@@ -256,7 +256,7 @@ export default async function Home() {
                 <div style={{ marginTop: 6, background: "#ECECEE", borderRadius: 10, height: 46 }} />
               </div>
             ))}
-            <div className="btn btn-p" style={{ marginTop: 20, display: "block", textAlign: "center" }}>Claim a listing</div>
+            <div className="btn btn-p" style={{ marginTop: 20, display: "block", textAlign: "center" }}>Update my listing</div>
           </Link>
         </div>
       </section>

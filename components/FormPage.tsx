@@ -12,13 +12,13 @@ const CFG: Record<Kind, Cfg> = {
   submit: {
     title: "Submit a program", intro: "Know a partner program that is missing? Send us the link to its official page. Listing is free",
     badge: "Free", badgeSub: "to list a program", card: "Program details",
-    steps: ["We check the link to the official page", "We add the listing to the directory", "The company can claim it and keep its terms current"],
-    band: { a: "Own a listed program? ", b: "Claim it for free", sub: "Keep your terms accurate and up to date", cta: "Claim a listing", href: "/claim" },
+    steps: ["We check the link to the official page", "We add the listing to the directory", "The company can update it and keep its terms current"],
+    band: { a: "Own a listed program? ", b: "Update it for free", sub: "Keep your terms accurate and up to date", cta: "Update a listing", href: "/claim" },
   },
   claim: {
-    title: "Claim a listing", intro: "Part of the company behind a program? Claim its listing to keep the terms accurate and correct anything that is wrong. Claiming is free",
-    badge: "Free", badgeSub: "to claim a listing", card: "Your details",
-    steps: ["We email your work address to confirm it", "You send us the updates to your terms", "We publish them and mark the listing as claimed"],
+    title: "Update your listing", intro: "Found your program in the directory? Send us the correct terms and we will update the listing. It is free",
+    badge: "Free", badgeSub: "to update a listing", card: "Your details",
+    steps: ["We check your request comes from a company email", "You tell us what to change", "We publish it and mark the listing as verified by the company"],
     band: { a: "Program not listed? ", b: "Add it for free", sub: "Send the link to its official page", cta: "Submit a program", href: "/submit" },
   },
 };

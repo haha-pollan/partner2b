@@ -38,7 +38,7 @@ export function SubmissionForm({ kind, listings, defaultListing }: { kind: Kind;
   }
   const listingSelect = (
     <>
-      <Lbl t={kind === "claim" ? "Listing to claim" : "Listing"} req />
+      <Lbl t={kind === "claim" ? "Listing to update" : "Listing"} req />
       <select name="listing" required defaultValue={defaultListing ?? ""} style={inputS}>
         <option value="" disabled>Choose a listing</option>
         {listings.map((l) => (<option key={l.slug} value={l.slug}>{l.label}</option>))}
@@ -90,7 +90,7 @@ export function SubmissionForm({ kind, listings, defaultListing }: { kind: Kind;
           <NameFields req />
           <Lbl t="Work email" req />
           <input name="email" type="email" required maxLength={320} placeholder="name@company.com" style={inputS} />
-          <Hint t="Use an email on your company's domain so we can confirm you work there" />
+          <Hint t="Use an email on your company's domain so we know the request comes from the company" />
           <Lbl t="Your role" />
           <input name="role" maxLength={200} style={inputS} />
           <Lbl t="What should change on the listing" />
@@ -111,7 +111,7 @@ export function SubmissionForm({ kind, listings, defaultListing }: { kind: Kind;
 
       {state.error && <div role="alert" style={{ marginTop: 22, color: "#FF9B9B", fontSize: 16, fontWeight: 400 }}>{state.error}</div>}
       <button type="submit" disabled={pending} className="btn btn-p" style={{ marginTop: 28, cursor: "pointer", opacity: pending ? 0.6 : 1 }}>
-        {kind === "submit" ? "Submit program" : kind === "claim" ? "Request to claim" : "Send correction"}
+        {kind === "submit" ? "Submit program" : kind === "claim" ? "Send update" : "Send correction"}
       </button>
       <p style={{ marginTop: 18, fontSize: 14, color: "#85868B", lineHeight: 1.5 }}>
         We use these details only to review your request. See our <Link href="/privacy" style={{ textDecoration: "underline" }}>Privacy policy</Link>.
