@@ -127,7 +127,7 @@ export default async function Dashboard() {
     { label: "New submissions", n: na(subs ? waiting.length : null), href: "/admin/submissions", tone: 1, rot: -1.2 },
     { label: "Programs live", n: na(progs ? published.length : null), href: "/admin/programs?show=published", tone: 0, rot: 0.9 },
     { label: "Tool leads, 7 days", n: na(leadsBlocked ? null : leads7), href: "/admin/tools", tone: 2, rot: -0.7 },
-    { label: "Subscribers", n: na(subscribers ? subscribers.length : null), tone: 0, rot: 1.1 },
+    { label: "Subscribers", n: na(subscribers ? subscribers.length : null), href: "/admin/subscribers", tone: 0, rot: 1.1 },
     { label: "Drafts to publish", n: na(progs ? drafts : null), href: "/admin/programs?show=unpublished", tone: 1, rot: -0.9 },
   ];
 
