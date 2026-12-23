@@ -2,9 +2,10 @@ import Link from "next/link";
 import { adminConfigured, db, requireStaff } from "@/lib/admin/session";
 import { getState, processedToday } from "@/lib/enrich/run";
 import { countMissing } from "@/lib/enrich/details";
+import { termsProgress } from "@/lib/enrich/terms";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { hostOf } from "@/lib/enrich/fetch";
-import { removeSite, addProgramPagesAsSources, addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, setCap, toggleSource, togglePause } from "./actions";
+import { removeSite, addProgramPagesAsSources, addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, runTerms, showTerms, setCap, toggleSource, togglePause } from "./actions";
 import SelectAll from "./SelectAll";
 import Submit from "./Submit";
 import ActButton from "./ActButton";
@@ -22,6 +23,29 @@ async function count(path: string) {
 }
 const pillClass = (s: string) => (s === "approved" ? "added" : s === "pending" ? "in_review" : "rejected");
 const when = (iso: string | null) => (iso ? iso.slice(0, 16).replace("T", " ") : "never");
+
+async function TermsCard({ isSuper }: { isSuper: boolean }) {
+  const t = await termsProgress();
+  const read = t.total - t.todo;
+  return (
+    <div className="adm-box" style={{ margin: "0 0 22px" }}>
+      <h2>Program terms</h2>
+      <p className="adm-sub">Reads each program&apos;s official page for commission, recurring, regions, who can join, deal registration, MDF and more. A value is kept only when it is backed by a quote found on the page.</p>
+      <div style={{ display: "flex", gap: 28, flexWrap: "wrap", margin: "8px 0 14px" }}>
+        {[["Programs to read", t.total], ["Read so far", read], ["With terms found", t.ok], ["Broken links", t.dead], ["Shown on listings", t.shown]].map(([l, n]) => (
+          <div key={String(l)}><div className="adm-stat">{n}</div><div className="adm-sub">{l}</div></div>
+        ))}
+      </div>
+      {isSuper ? (
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <form action={runTerms}><Submit label="Read the next batch" busy="Reading, about four minutes" cls="btn-p" /></form>
+          <form action={showTerms}><input type="hidden" name="on" value="true" /><Submit label="Show terms on listings" busy="Saving" cls="btn-s" /></form>
+          <form action={showTerms}><input type="hidden" name="on" value="false" /><Submit label="Hide terms from listings" busy="Saving" cls="btn-s" /></form>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 export default async function Enrichment({ searchParams }: { searchParams: Promise<{ tab?: string; p?: string; q?: string; show?: string; msg?: string }> }) {
   const staff = await requireStaff();
@@ -92,6 +116,8 @@ export default async function Enrichment({ searchParams }: { searchParams: Promi
           <form action={togglePause}><input type="hidden" name="paused" value={state.paused ? "false" : "true"} /><Submit label={state.paused ? "Resume" : "Pause"} busy="Saving" cls="btn-s" /></form>
         </div>
       ) : null}
+
+      <TermsCard isSuper={isSuper} />
 
       <div className="adm-tabs">{tabLink("review", `Review (${pending})`)}{tabLink("companies", "Companies")}{tabLink("sources", "Sources")}</div>
 
