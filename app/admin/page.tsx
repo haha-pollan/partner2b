@@ -123,12 +123,20 @@ export default async function Dashboard() {
     ? `The inbox is clear. ${drafts} ${drafts === 1 ? "draft waits" : "drafts wait"} to be published.`
     : "The inbox is clear and the directory looks tidy.";
 
+  // Programs submitted through the public "Add a program" form: total and last 30 days vs the 30 days before
+  const sent = (subs ?? []).filter((s) => s.kind === "submit");
+  const sent30 = sent.filter((s) => now - new Date(s.created_at).getTime() < 30 * DAY).length;
+  const sentPrev30 = sent.filter((s) => { const a = now - new Date(s.created_at).getTime(); return a >= 30 * DAY && a < 60 * DAY; }).length;
+  const diff = sent30 - sentPrev30;
+  const sentSub = !subs ? undefined : `${sent30} in the last 30 days, ${sentPrev30} in the 30 days before (${diff > 0 ? "+" : diff < 0 ? "-" : ""}${Math.abs(diff)})`;
+  const discoveryUsers = dOk ? dAll[1].n : null;
+
   const kpis: { label: string; n: number | string; sub?: string; href?: string; tone: number; rot: number }[] = [
     { label: "New submissions", n: na(subs ? waiting.length : null), href: "/admin/submissions", tone: 1, rot: -1.2 },
     { label: "Programs live", n: na(progs ? published.length : null), href: "/admin/programs?show=published", tone: 0, rot: 0.9 },
-    { label: "Tool leads, 7 days", n: na(leadsBlocked ? null : leads7), href: "/admin/tools", tone: 2, rot: -0.7 },
+    { label: "Programs submitted", n: na(subs ? sent.length : null), sub: sentSub, href: "/admin/submissions", tone: 2, rot: -0.7 },
     { label: "Subscribers", n: na(subscribers ? subscribers.length : null), href: "/admin/subscribers", tone: 0, rot: 1.1 },
-    { label: "Drafts to publish", n: na(progs ? drafts : null), href: "/admin/programs?show=unpublished", tone: 1, rot: -0.9 },
+    { label: "Used partner discovery", n: na(discoveryUsers), sub: dOk ? `opened Find my partners, from ${dAll[0].n} strategies built` : undefined, href: "/admin/discovery-analytics", tone: 1, rot: -0.9 },
   ];
 
   return (
@@ -231,12 +239,14 @@ export default async function Dashboard() {
         <div className="adm-card-head"><h2>Partner discovery</h2><Link href="/admin/discovery-analytics">Full analytics</Link></div>
         {!dOk ? <div className="adm-empty">Discovery tables could not be read.</div> : (
           <>
-            <div className="adm-tu">
+            <div className="adm-df">
+              <div className="adm-df-row adm-df-h"><span /><span /><span>All time</span><span>This week</span></div>
               {dAll.map((x, i) => (
-                <div key={x.label} className="adm-tu-row">
-                  <span className="adm-tu-name">{x.label}</span>
-                  <span className="adm-tu-bar"><i style={{ width: `${x.n ? Math.max(4, (x.n / dMax) * 100) : 0}%` }} /></span>
-                  <span className="adm-tu-v">{x.n}<span className="adm-sub"> ({d7[i].n} this week)</span></span>
+                <div key={x.label} className="adm-df-row">
+                  <span className="adm-df-name">{x.label}</span>
+                  <span className="adm-df-bar"><i style={{ width: `${x.n ? Math.max(3, (x.n / dMax) * 100) : 0}%` }} /></span>
+                  <span className="adm-df-n">{x.n}</span>
+                  <span className={`adm-df-w${d7[i].n ? " on" : ""}`}>{d7[i].n ? `+${d7[i].n}` : "0"}</span>
                 </div>
               ))}
             </div>
