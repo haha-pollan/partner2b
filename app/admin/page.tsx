@@ -16,7 +16,7 @@ const TOOLS: [string, string][] = [
   ["newsletter_subscribers", "Newsletter"],
 ];
 
-type Sub = { id: number; created_at: string; kind: string; status: string | null; company: string | null; listing: string | null; name: string | null };
+type Sub = { id: number; created_at: string; kind: string; status: string | null; company: string | null; listing: string | null; name: string | null; channel?: string | null };
 type Lead = { created_at: string; email: string };
 type Prog = { id: number; slug: string; company: string; product_category: string | null; description: string | null; company_description: string | null; commission_models: string[] | null; published: boolean };
 type DEvent = { strategy_id: string | null; event: string; created_at: string };
@@ -52,7 +52,7 @@ export default async function Dashboard() {
 
   const [toolCounts, subs, progs, log, dEvents, dReqs, dStrats, ...leadSets] = await Promise.all([
     Promise.all(TOOL_DEFS.map((t) => count(t.table, t.filter))),
-    rows<Sub>("submissions?select=id,created_at,kind,status,company,listing,name&order=created_at.asc&limit=5000"),
+    rows<Sub>("submissions?select=id,created_at,kind,status,company,listing,name,channel&order=created_at.asc&limit=5000"),
     fetchAll<Prog>("programs?select=id,slug,company,product_category,description,company_description,commission_models,published&order=id.asc").catch(() => null),
     rows<Log>(`admin_log?select=at,staff_email,action,target&order=at.desc&limit=8${isSuper ? "" : `&staff_email=eq.${encodeURIComponent(staff.email)}`}`),
     rows<DEvent>("discovery_events?select=strategy_id,event,created_at&order=created_at.desc&limit=20000"),
@@ -127,6 +127,11 @@ export default async function Dashboard() {
   const sent = (subs ?? []).filter((s) => s.kind === "submit");
   const sent30 = sent.filter((s) => now - new Date(s.created_at).getTime() < 30 * DAY).length;
   const sentPrev30 = sent.filter((s) => { const a = now - new Date(s.created_at).getTime(); return a >= 30 * DAY && a < 60 * DAY; }).length;
+  const chCount = new Map<string, number>();
+  for (const s of sent) { if (s.channel) chCount.set(s.channel, (chCount.get(s.channel) ?? 0) + 1); }
+  const channels = [...chCount.entries()].sort((a, b) => b[1] - a[1]);
+  const chMax = Math.max(1, ...channels.map((x) => x[1]));
+  const untracked = sent.filter((s) => !s.channel).length;
   const diff = sent30 - sentPrev30;
   const sentSub = !subs ? undefined : `${sent30} in the last 30 days, ${sentPrev30} in the 30 days before (${diff > 0 ? "+" : diff < 0 ? "-" : ""}${Math.abs(diff)})`;
   const discoveryUsers = dOk ? dAll[1].n : null;
@@ -253,6 +258,22 @@ export default async function Dashboard() {
             <p className="adm-seg-note">{dTracking ? "Counted by strategy, all time. Page views and clicks are counted from 20 December 2026." : "Page views and clicks are counted from 20 December 2026. None yet."}</p>
           </>
         )}
+      </section>
+
+      <section className="adm-card cut">
+        <div className="adm-card-head"><h2>Where programs come from</h2><Link href="/admin/submissions?tab=all">Submissions</Link></div>
+        {channels.length === 0 ? <div className="adm-empty">Nothing tracked yet. New submissions will show their channel here.</div> : (
+          <div className="adm-tu">
+            {channels.map(([name, n]) => (
+              <div key={name} className="adm-tu-row">
+                <span className="adm-tu-name">{name}</span>
+                <span className="adm-tu-bar"><i style={{ width: `${Math.max(4, (n / chMax) * 100)}%` }} /></span>
+                <span className="adm-tu-v">{n}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="adm-seg-note">Add a program submissions with a tracked channel. {untracked} earlier ones were sent before tracking started.</p>
       </section>
 
       <section className="adm-card cut">

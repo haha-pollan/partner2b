@@ -13,6 +13,7 @@ const FIELDS: [string, string][] = [
   ["created_at", "Received"], ["kind", "Type"], ["company", "Company"], ["listing", "Listing"], ["program_url", "Program link"], ["product_category", "Category"],
   ["program_types", "Program types"], ["name", "Name"], ["email", "Email"], ["role", "Role"], ["issue", "Issue"], ["source_url", "Source link"],
   ["details", "Details"], ["company_description", "About the company"], ["how_it_works", "How it works"], ["requirements", "Requirements"],
+  ["channel", "Came from"], ["agent", "Automated tool"], ["referrer", "Referrer"], ["entry_path", "First page seen"], ["utm_source", "Campaign source"], ["utm_medium", "Campaign medium"], ["utm_campaign", "Campaign"],
 ];
 const KIND: Record<string, string> = { submit: "Add program", claim: "Claim", report: "Report" };
 const isUrl = (v: string) => /^https?:\/\//i.test(v);

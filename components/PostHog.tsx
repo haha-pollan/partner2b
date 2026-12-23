@@ -2,6 +2,9 @@
 import { Suspense, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
+import { captureEntry } from "@/lib/entry";
+
+captureEntry();
 
 // The project token is a write-only public key, safe in browser code.
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY ?? "phc_mztCzGaNWd2RS5jaPkBVW2kgG2RpUFimKV4P8WMgFpe9";
