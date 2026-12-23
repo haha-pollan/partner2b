@@ -1,5 +1,7 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { getEntry } from "@/lib/entry";
+import { track } from "@/lib/track";
 import Link from "next/link";
 import { sendSubmission, type FormState } from "@/app/actions";
 import { TYPES, CATEGORIES, ISSUES, type Kind } from "@/lib/formsConfig";
@@ -27,6 +29,9 @@ const NameFields = ({ req }: { req?: boolean }) => (
 
 export function SubmissionForm({ kind, listings, defaultListing }: { kind: Kind; listings: Opt[]; defaultListing?: string }) {
   const [state, action, pending] = useActionState(sendSubmission, init);
+  const [entry, setEntry] = useState<Record<string, string | undefined>>({});
+  useEffect(() => { setEntry(getEntry()); }, []);
+  useEffect(() => { if (state.ok) track("form_sent", { kind }); }, [state.ok, kind]);
   if (state.ok) {
     return (
       <div style={{ padding: "8px 0 24px" }}>
@@ -48,6 +53,7 @@ export function SubmissionForm({ kind, listings, defaultListing }: { kind: Kind;
   return (
     <form action={action} noValidate={false}>
       <input type="hidden" name="kind" value={kind} />
+      {(["path", "referrer", "utm_source", "utm_medium", "utm_campaign"] as const).map((k) => (<input key={k} type="hidden" name={`entry_${k}`} value={entry[k] ?? ""} />))}
       <div aria-hidden="true" style={{ position: "absolute", left: -9999, height: 0, overflow: "hidden" }}>
         <label>Leave this empty<input name="website_confirm" tabIndex={-1} autoComplete="off" /></label>
       </div>

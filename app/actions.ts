@@ -1,5 +1,7 @@
 "use server";
 import { URL, KEY } from "@/lib/programs";
+import { headers } from "next/headers";
+import { agentFromUA, channelOf } from "@/lib/channel";
 import { TYPES, CATEGORIES, ISSUES, type Kind } from "@/lib/formsConfig";
 
 export type FormState = { ok: boolean; error?: string };
@@ -40,13 +42,22 @@ export async function sendSubmission(_prev: FormState, f: FormData): Promise<For
     Object.assign(row, { listing, issue, details, source_url: src || null, email: email || null });
   }
 
+  // Where the person came from. No browser details are stored, only a label such as "ChatGPT" or "Automated tool".
+  const entry = { path: s(f, "entry_path").slice(0, 200), referrer: s(f, "entry_referrer").slice(0, 120), utm_source: s(f, "entry_utm_source").slice(0, 80), utm_medium: s(f, "entry_utm_medium").slice(0, 80), utm_campaign: s(f, "entry_utm_campaign").slice(0, 80) };
+  let agent: string | null = null;
+  try { agent = agentFromUA((await headers()).get("user-agent")); } catch { /* ignore */ }
+  const tracking = { channel: channelOf(entry, agent), entry_path: entry.path || null, referrer: entry.referrer || null, utm_source: entry.utm_source || null, utm_medium: entry.utm_medium || null, utm_campaign: entry.utm_campaign || null, agent };
+
   try {
-    const res = await fetch(`${URL}/rest/v1/submissions`, {
+    const send = (body: Record<string, unknown>) => fetch(`${URL}/rest/v1/submissions`, {
       method: "POST",
       headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify(row),
+      body: JSON.stringify(body),
       cache: "no-store",
     });
+    let res = await send({ ...row, ...tracking });
+    // If the tracking columns are ever missing, still save the submission itself
+    if (!res.ok) res = await send(row);
     if (!res.ok) return { ok: false, error: "We could not save this. Please try again in a moment." };
   } catch {
     return { ok: false, error: "We could not save this. Please try again in a moment." };
