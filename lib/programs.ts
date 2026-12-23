@@ -20,7 +20,9 @@ export type Program = {
   requirements: string | null;
   how_it_works: string[] | null;
   no_public_program: boolean;
-  company_updated_at?: string | null;
+  company_updated_at?: string | null
+  terms?: Record<string, unknown> | null
+  terms_public?: boolean;
 };
 
 // The publishable key is designed to be public. Row level security in Supabase
@@ -31,7 +33,7 @@ export const KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY ?? "sb_publishable_jKho5
 // Pages built from these reads are kept for 7 days and rebuilt on every deploy or admin edit.
 // Full row, used on a single program page.
 const COLS =
-  "id,slug,company,product_note,product_category,program_types,primary_type,commission_models,feature_tags,region,program_url,domain,description,tiers,benefits,verification_status,verified_at,company_description,requirements,how_it_works,no_public_program,company_updated_at";
+  "id,slug,company,product_note,product_category,program_types,primary_type,commission_models,feature_tags,region,program_url,domain,description,tiers,benefits,verification_status,verified_at,company_description,requirements,how_it_works,no_public_program,company_updated_at,terms,terms_public";
 
 // Lists need much less than a program page. The long fields below are left out of the
 // list query (and filled with empty values), which keeps the cached payload small.
@@ -102,5 +104,27 @@ export function listingTags(p: Program): { label: string; kind: "company" | "pla
     : { label: "Compiled from public sources", kind: "plain" });
   out.push({ label: p.verified_at ? `Checked ${monthYear(p.verified_at)}` : "Not yet checked", kind: "plain" });
   if (p.no_public_program) out.push({ label: "Terms not published", kind: "plain" });
+  return out;
+}
+
+// Key terms read from the program's official page. Only values backed by a quote on that page are stored.
+export function termRows(p: Program): [string, string][] {
+  const t = p.terms_public ? p.terms : null;
+  if (!t) return [];
+  const yn = (v: unknown) => (v === true ? "Yes" : v === false ? "No" : "");
+  const out: [string, string][] = [];
+  const c = t.commission as { text?: string } | undefined;
+  const pay = ({ recurring: "recurring", one_time: "one time", limited: "for a limited period" } as Record<string, string>)[String(t.payment)] ?? "";
+  const dur = typeof t.duration === "string" ? t.duration : "";
+  const rate = [c?.text, pay && !/recurring|one.?time|limited/i.test(c?.text ?? "") ? pay : "", dur && !(c?.text ?? "").includes(dur) ? dur : ""].filter(Boolean).join(", ");
+  if (rate) out.push(["Commission rate", rate]);
+  if (typeof t.accepting === "string") out.push(["New partners", t.accepting]);
+  if (Array.isArray(t.who) && t.who.length) out.push(["Who can join", t.who.join(", ")]);
+  if (Array.isArray(t.regions) && t.regions.length) out.push(["Regions accepted", t.regions.join(", ")]);
+  if (yn(t.marketing_support)) out.push(["Marketing support", yn(t.marketing_support)]);
+  if (yn(t.mdf)) out.push(["MDF", yn(t.mdf)]);
+  if (yn(t.deal_registration)) out.push(["Deal registration", yn(t.deal_registration)]);
+  if (typeof t.payout === "string") out.push(["Payout", t.payout]);
+  if (typeof t.fees === "string") out.push(["Joining", t.fees]);
   return out;
 }

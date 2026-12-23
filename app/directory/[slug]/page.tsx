@@ -7,7 +7,7 @@ import { BuilderCta } from "@/components/BuilderCta";
 import { Tile } from "@/components/Tile";
 import { companyDescription } from "@/lib/describe";
 import { Glyph } from "@/components/Tile";
-import { getPrograms, getProgram, getRelated, commissionLabel, listingTags } from "@/lib/programs";
+import { getPrograms, getProgram, getRelated, commissionLabel, listingTags, termRows } from "@/lib/programs";
 import { isAi } from "@/lib/ai";
 import { hubForCategory } from "@/lib/hubs";
 import { BenefitIcon } from "@/components/BenefitIcon";
@@ -165,6 +165,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
               <dt>Region</dt><dd>{p.region}</dd>
               {p.no_public_program ? (<><dt>Terms</dt><dd>On request, contact the company</dd></>) : (<><dt>Commission</dt><dd>{p.commission_models.some((c) => c !== "Not published") ? commissionLabel(p) : "Provided by the company"}</dd><dt>Partner tiers</dt><dd>{p.tiers.length ? p.tiers.join(", ") : "Provided by the company"}</dd></>)}
               {p.requirements && (<><dt>Requirements</dt><dd>{p.requirements}</dd></>)}
+              {termRows(p).map(([k, v]) => (<span key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></span>))}
               
             </dl>
             <a href={p.program_url} target="_blank" rel="noopener noreferrer" className="btn btn-p" style={{ display: "block", marginTop: 28, textAlign: "center" }}>{p.no_public_program ? "Get in touch" : "Explore partner program"}</a>

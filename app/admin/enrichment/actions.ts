@@ -4,6 +4,7 @@ import { db, logAction, requireStaff, requireSuper } from "@/lib/admin/session";
 import { normaliseUrl } from "@/lib/builder2/intake";
 import { hostOf, skipHost } from "@/lib/enrich/fetch";
 import { fetchAll, findSources, runEnrichment } from "@/lib/enrich/run";
+import { fillTerms } from "@/lib/enrich/terms";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { slugify } from "@/lib/admin/programs";
 import { AI_CATEGORIES } from "@/lib/ai";
@@ -198,4 +199,21 @@ export async function importDirectory() {
   }
   await logAction(staff, "enrich_import_directory", String(added));
   go({ msg: `${added} directory programs added as vendors` });
+}
+
+export async function runTerms() {
+  const staff = await requireSuper();
+  let note = "";
+  try { const r = await fillTerms(250_000); note = `Read the terms of ${r.checked} programs`; }
+  catch (e) { note = e instanceof Error && e.message === "not_configured" ? "OpenAI key missing" : `Stopped: ${e instanceof Error ? e.message : "error"}`; }
+  await logAction(staff, "terms_run", undefined, note);
+  go({ msg: note });
+}
+
+export async function showTerms(f: FormData) {
+  const staff = await requireSuper();
+  const on = String(f.get("on")) === "true";
+  const r = await db(`programs?terms_status=eq.ok&terms_public=eq.${on ? "false" : "true"}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ terms_public: on }) });
+  await logAction(staff, on ? "terms_show" : "terms_hide", undefined, r.ok ? "ok" : "failed");
+  go({ msg: r.ok ? (on ? "Terms are now shown on listings. Press Publish changes now to refresh the site." : "Terms are hidden from listings. Press Publish changes now to refresh the site.") : "Could not save" });
 }
