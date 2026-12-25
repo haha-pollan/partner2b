@@ -31,7 +31,7 @@ async function DeepCard({ isSuper }: { isSuper: boolean }) {
   return (
     <div className="adm-box" style={{ margin: "0 0 22px" }}>
       <h2>Deep read</h2>
-      <p className="adm-sub">A second reading of each program&apos;s pages: tracking window, payout minimum and timing, tier requirements, joining steps, certification and named partners. Only values backed by a quote on the page are kept.</p>
+      <p className="adm-sub">A second reading of each program&apos;s pages: tracking window, payout minimum and timing, tier requirements, joining steps and named partners. Only values backed by a quote on the page are kept.</p>
       <div style={{ display: "flex", gap: 28, flexWrap: "wrap", margin: "8px 0 14px" }}>
         {[["Programs to read", d.total], ["Left to read", d.todo], ["With new facts", d.ok], ...d.left.filter((x) => x.group !== "ok").map((x) => [`Left: ${x.label}`, x.left])].map(([l, n]) => (
           <div key={String(l)}><div className="adm-stat">{n}</div><div className="adm-sub">{l}</div></div>

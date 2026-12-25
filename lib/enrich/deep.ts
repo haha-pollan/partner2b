@@ -1,5 +1,5 @@
 // Second pass over each program's own pages: cookie window, minimum payout, payout schedule, tier requirements,
-// onboarding steps, certification and partners named on the page. Reads the main page plus up to three more pages
+// onboarding steps and partners named on the page. Reads the main page plus up to three more pages
 // of the same site (tiers, benefits, faq, terms). A value is kept only if its quote really appears in the page text.
 import { db } from "@/lib/admin/session";
 import { allowedByRobots, extract, hostOf, safeGet } from "./fetch";
@@ -8,7 +8,7 @@ import { askJson } from "./llm";
 type Row = { id: number; company: string; program_url: string; tiers: string[] | null };
 type Q<T> = { value?: T | null; quote?: string } | undefined;
 type Answer = {
-  cookie_days?: Q<number>; min_payout?: Q<string>; payout_schedule?: Q<string>; certification?: Q<string>;
+  cookie_days?: Q<number>; min_payout?: Q<string>; payout_schedule?: Q<string>;
   tier_details?: { name?: string; requirement?: string; quote?: string }[];
   steps?: { text?: string; quote?: string }[];
   partners?: string[];
@@ -23,7 +23,6 @@ Return JSON:
 {"cookie_days":{"value":null,"quote":""},
 "min_payout":{"value":"minimum payout amount or threshold, under 80 characters, or null","quote":""},
 "payout_schedule":{"value":"when partners are paid, such as monthly or 30 days after the customer pays, under 80 characters, or null","quote":""},
-"certification":{"value":"training or certification partners need or can earn, under 100 characters, or null","quote":""},
 "tier_details":[{"name":"tier name exactly as on the page","requirement":"what a partner must do or reach to be in this tier, under 120 characters","quote":""}],
 "steps":[{"text":"one step of how a company joins or gets started, under 110 characters","quote":""}],
 "partners":["names of partner companies shown on the page as the program's partners, copied exactly"]}
@@ -80,7 +79,7 @@ async function one(row: Row): Promise<void> {
         const ev: Record<string, string> = {};
         const days = Number(a.cookie_days?.value), cq = grounded(a.cookie_days?.quote);
         if (cq && Number.isFinite(days) && days > 0 && days <= 1000 && new RegExp(`(^|[^0-9])${days}([^0-9]|$)`).test(cq)) { d.cookie_days = days; ev.cookie_days = cq; }
-        for (const k of ["min_payout", "payout_schedule", "certification"] as const) {
+        for (const k of ["min_payout", "payout_schedule"] as const) {
           const f = a[k]; const q = grounded(f?.quote); const v = clean(f?.value, 100);
           if (q && v) { d[k] = v; ev[k] = q; }
         }
