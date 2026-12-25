@@ -116,14 +116,14 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
   if (t && typeof t.payout === "string") payRows.push(["Payout", t.payout]);
 
   // How it compares
-  const showCompare = !p.no_public_program && stats.total >= 8 && (read || tiers.length > 0);
+  const showCompare = !p.no_public_program && stats.total >= 8 && (tiers.length > 0 || !!rate || !!payType);
   const statCards: { n: number; l: string; bg: string; fg: string }[] = [
     { n: stats.total, l: `programs in ${p.product_category}`, bg: "#FFFFFF", fg: "#0A0A0B" },
     ...(stats.tiers ? [{ n: stats.tiers, l: "publish partner tiers", bg: "#A8FF5C", fg: "#0A0A0B" }] : []),
     ...(stats.recurring ? [{ n: stats.recurring, l: "state recurring commission", bg: "#7C5CFF", fg: "#FFFFFF" }] : []),
     ...(stats.pct ? [{ n: stats.pct, l: "publish a percentage rate", bg: "#FFFFFF", fg: "#0A0A0B" }] : []),
   ];
-  const sits: [string, string][] = [["Publishes partner tiers", tiers.length ? `Yes, ${tiers.length}` : "No"]];
+  const sits: [string, string][] = [["Publishes partner tiers", tiers.length ? `Yes, ${tiers.length} tiers` : "No"]];
   if (read) {
     sits.push(["Publishes a commission rate", rate ? "Yes" : "No"]);
     sits.push(["Recurring commission", payType === "Recurring" ? "Yes" : payType ? "No" : "Not stated"]);
@@ -320,14 +320,14 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
           {wide(`Similar programs in ${p.product_category}`)}
           <div style={{ marginTop: 30, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: 16 }}>
             {similar.map((r) => {
-              const rt = (r.terms_public && r.terms ? ((r.terms as { commission?: { text?: string } }).commission?.text ?? "") : "") || (r.commission_models.filter((m) => m !== "Not published").join(", "));
+              const rt = r.commission_models.filter((m) => m !== "Not published").join(", ");
               return (
                 <Link key={r.id} href={`/directory/${r.slug}`} className="card cut" style={{ display: "block" }}>
                   <Tile type={r.primary_type} size={56} domain={r.domain} />
                   <div style={{ marginTop: 14, fontFamily: "'Michroma',sans-serif", fontSize: 20, letterSpacing: 0 }}>{r.company}</div>
                   <div className="desc" style={{ minHeight: 48 }}>{r.description}</div>
                   <div style={{ marginTop: 14, fontSize: 15, color: "#4A4B51", borderTop: "2px solid #ECECEE", paddingTop: 12, display: "flex", justifyContent: "space-between", gap: 12 }}>
-                    <span>{rt ? "Commission" : "Region"}</span><span style={{ textAlign: "right", color: "#0A0A0B" }}>{rt || r.region}</span>
+                    <span>Commission</span><span style={{ textAlign: "right", color: "#0A0A0B" }}>{rt || "Not published"}</span>
                   </div>
                 </Link>
               );
@@ -337,19 +337,17 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
       )}
 
       {/* FAQ */}
-      <section className="wrap" style={{ marginTop: "clamp(60px,8vw,90px)", display: "flex", gap: "clamp(32px,5vw,70px)", flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 300px", minWidth: 0 }}>
-          {wide("Questions and answers")}
-          {hub && <p style={{ ...bodyP, maxWidth: 380 }}>Compare with other programs: <Link href={`/partner-programs/${hub.slug}`} style={{ textDecoration: "underline" }}>{p.product_category} partner programs</Link></p>}
-        </div>
-        <div style={{ flex: "2 1 520px", minWidth: 0 }}>
-          {faqs.map((x, i) => (
-            <div key={x.q} style={{ padding: "22px 0", borderTop: i ? "1px solid rgba(236,236,238,.25)" : 0 }}>
+      <section className="wrap" style={{ marginTop: "clamp(60px,8vw,90px)" }}>
+        {wide("Questions and answers")}
+        <div style={{ marginTop: 30, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,440px),1fr))", gap: "10px clamp(32px,5vw,70px)" }}>
+          {faqs.map((x) => (
+            <div key={x.q} style={{ padding: "20px 0", borderTop: "1px solid rgba(236,236,238,.25)" }}>
               <h3 style={{ fontSize: 18, lineHeight: 1.4, WebkitTextStroke: ".5px currentColor" }}>{x.q}</h3>
-              <p style={{ margin: "10px 0 0", maxWidth: 760, fontSize: 18, lineHeight: 1.6, fontWeight: 400, color: "#ECECEE" }}>{x.a}</p>
+              <p style={{ margin: "10px 0 0", fontSize: 18, lineHeight: 1.6, fontWeight: 400, color: "#ECECEE" }}>{x.a}</p>
             </div>
           ))}
         </div>
+        {hub && <p style={{ marginTop: 24, fontSize: 18 }}>Compare with other programs: <Link href={`/partner-programs/${hub.slug}`} style={{ textDecoration: "underline" }}>{p.product_category} partner programs</Link></p>}
       </section>
 
       {/* Claim and sources */}
