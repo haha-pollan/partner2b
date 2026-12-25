@@ -23,6 +23,7 @@ export type Program = {
   company_updated_at?: string | null
   terms?: Record<string, unknown> | null
   terms_public?: boolean;
+  deep?: Record<string, unknown> | null;
 };
 
 // The publishable key is designed to be public. Row level security in Supabase
@@ -33,7 +34,7 @@ export const KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY ?? "sb_publishable_jKho5
 // Pages built from these reads are kept for 7 days and rebuilt on every deploy or admin edit.
 // Full row, used on a single program page.
 const COLS =
-  "id,slug,company,product_note,product_category,program_types,primary_type,commission_models,feature_tags,region,program_url,domain,description,tiers,benefits,verification_status,verified_at,company_description,requirements,how_it_works,no_public_program,company_updated_at,terms,terms_public";
+  "id,slug,company,product_note,product_category,program_types,primary_type,commission_models,feature_tags,region,program_url,domain,description,tiers,benefits,verification_status,verified_at,company_description,requirements,how_it_works,no_public_program,company_updated_at,terms,terms_public,deep";
 
 // Lists need much less than a program page. The long fields below are left out of the
 // list query (and filled with empty values), which keeps the cached payload small.
