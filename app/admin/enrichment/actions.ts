@@ -246,9 +246,9 @@ export async function runDeep(f: FormData) {
 
 export async function runClassify(f: FormData) {
   const staff = await requireSuper();
-  const limit = Math.max(1, Math.min(600, Number(f.get("limit")) || 100));
+  const limit = Math.max(1, Math.min(800, Number(f.get("limit")) || 100));
   let note = "";
-  try { const r = await classifyLinks(250_000, limit); note = `Sorted ${r.checked} links`; }
+  try { const r = await classifyLinks(250_000, limit, String(f.get("group") || "thin")); note = `Sorted ${r.checked} links`; }
   catch (e) { note = e instanceof Error && e.message === "not_configured" ? "OpenAI key missing" : `Stopped: ${e instanceof Error ? e.message : "error"}`; }
   await logAction(staff, "classify_run", undefined, note);
   go({ msg: note });
