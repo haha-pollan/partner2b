@@ -128,3 +128,21 @@ export function termRows(p: Program): [string, string][] {
   if (typeof t.fees === "string") out.push(["Joining", t.fees]);
   return out;
 }
+
+// A listing with nothing beyond its description: no tiers, benefits, steps or published terms. These stay on the site
+// but are kept out of search and the sitemap until real details are added.
+export const isThin = (p: Program): boolean =>
+  !p.no_public_program && !p.tiers.length && !(p.benefits?.length) && !(p.how_it_works?.length) && !p.terms_public && !p.company_updated_at;
+
+export async function thinSlugs(): Promise<Set<string>> {
+  const out = new Set<string>();
+  const f = "published=eq.true&no_public_program=not.is.true&terms_public=is.false&company_updated_at=is.null&and=(or(tiers.is.null,tiers.eq.{}),or(benefits.is.null,benefits.eq.{}),or(how_it_works.is.null,how_it_works.eq.{}))";
+  for (let off = 0; off < 20_000; off += 1000) {
+    const res = await fetch(`${URL}/rest/v1/programs?select=slug&${f}&order=id.asc&limit=1000&offset=${off}`, { headers: { apikey: KEY }, next: { revalidate: 604800, tags: ["programs"] } });
+    if (!res.ok) return new Set();
+    const rows = (await res.json()) as { slug: string }[];
+    rows.forEach((r) => out.add(r.slug));
+    if (rows.length < 1000) break;
+  }
+  return out;
+}

@@ -7,7 +7,7 @@ import { BuilderCta } from "@/components/BuilderCta";
 import { Tile } from "@/components/Tile";
 import { companyDescription } from "@/lib/describe";
 import { Glyph } from "@/components/Tile";
-import { getPrograms, getProgram, getRelated, commissionLabel, listingTags, termRows } from "@/lib/programs";
+import { getPrograms, getProgram, getRelated, commissionLabel, listingTags, termRows, isThin } from "@/lib/programs";
 import { isAi } from "@/lib/ai";
 import { hubForCategory } from "@/lib/hubs";
 import { BenefitIcon } from "@/components/BenefitIcon";
@@ -55,6 +55,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description,
     alternates: { canonical: `/directory/${p.slug}` },
+    ...(isThin(p) ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
