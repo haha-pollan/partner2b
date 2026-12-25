@@ -80,3 +80,24 @@ export async function classifyLinks(maxMs: number, limit = 100000, group = "thin
   }
   return { checked };
 }
+
+// Acts on the verdicts without anyone pressing a button: a better join link on the same site replaces the link once (terms and
+// deep data are then read again from it); anything else that is not a real program page is unpublished (the row stays).
+export async function applyVerdicts(): Promise<{ swapped: number; unpublished: number }> {
+  const r = await db(`programs?select=id,enrich_proposal&published=eq.true&no_public_program=not.is.true&enrich_proposal->classify->>verdict=in.(hub_only,not_program,integrations)&limit=300`);
+  const rows: { id: number; enrich_proposal: { classify?: { better_url?: string }; swapped?: boolean } | null }[] = r.ok ? await r.json() : [];
+  let swapped = 0, unpublished = 0;
+  for (const x of rows) {
+    const better = x.enrich_proposal?.classify?.better_url ?? "";
+    const { classify: _c, ...rest } = (x.enrich_proposal ?? {}) as Record<string, unknown>;
+    void _c;
+    if (better && !x.enrich_proposal?.swapped) {
+      await db(`programs?id=eq.${x.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ program_url: better, terms_status: null, terms_checked_at: null, terms: null, terms_public: false, deep: null, deep_status: null, deep_checked_at: null, enrich_proposal: { ...rest, swapped: true } }) });
+      swapped++;
+    } else {
+      await db(`programs?id=eq.${x.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ published: false }) });
+      unpublished++;
+    }
+  }
+  return { swapped, unpublished };
+}

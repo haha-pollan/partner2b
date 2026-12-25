@@ -11,7 +11,7 @@ const ACCEPT = ["Open to join", "Application required", "Invitation only", "Clos
 const FEES = ["Free to join", "Paid", "Certification required"];
 const YN = ["yes", "no"];
 
-type Row = { id: number; company: string; program_url: string; enrich_proposal: Record<string, unknown> | null };
+export type Row = { id: number; company: string; program_url: string; enrich_proposal: Record<string, unknown> | null };
 type Fld<T> = { value?: T | null; quote?: string } | undefined;
 type Answer = {
   is_program_page?: boolean;
@@ -76,7 +76,7 @@ export async function termsProgress() {
   return { total, todo, ok, dead, shown };
 }
 
-async function one(row: Row): Promise<void> {
+export async function readTermsFor(row: Row): Promise<void> {
   let status = "unreadable";
   let terms: Record<string, unknown> | null = null;
   const evidence: Record<string, string> = {};
@@ -122,7 +122,7 @@ async function one(row: Row): Promise<void> {
     if (e instanceof Error && e.message.startsWith("openai_")) throw e;
   }
   const proposal = { ...(row.enrich_proposal ?? {}), terms_evidence: evidence };
-  await db(`programs?id=eq.${row.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ terms, terms_status: status, terms_checked_at: new Date().toISOString(), ...(Object.keys(evidence).length ? { enrich_proposal: proposal } : {}) }) });
+  await db(`programs?id=eq.${row.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ terms, terms_status: status, terms_public: status === "ok", terms_checked_at: new Date().toISOString(), ...(Object.keys(evidence).length ? { enrich_proposal: proposal } : {}) }) });
 }
 
 // Works in small rounds until the time budget is used. Returns how many programs were read.
@@ -133,7 +133,7 @@ export async function fillTerms(maxMs: number): Promise<{ checked: number }> {
     const rows: Row[] = r.ok ? await r.json() : [];
     if (!rows.length) break;
     const q = [...rows];
-    await Promise.all(Array.from({ length: 6 }, async () => { for (let c = q.shift(); c; c = q.shift()) { await one(c); checked++; } }));
+    await Promise.all(Array.from({ length: 6 }, async () => { for (let c = q.shift(); c; c = q.shift()) { await readTermsFor(c); checked++; } }));
   }
   return { checked };
 }

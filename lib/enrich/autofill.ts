@@ -1,0 +1,37 @@
+// The nightly fill job. Nothing here needs a person: it approves confident companies (each is checked, read and published only when
+// its data is found), reads terms and the deep data for any listing that lacks them, sorts thin listings, and then acts on the verdicts.
+import { db } from "@/lib/admin/session";
+import { applyVerdicts, classifyLinks } from "./classify";
+import { fillDeep } from "./deep";
+import { draftMany, type Approved } from "./directory";
+import { fillTerms } from "./terms";
+
+const COLS = "id,name,website,domain,description,categories,partner_types,subtype,region,has_program,program_url,program_id";
+
+export async function runFill(maxSeconds: number): Promise<string> {
+  const t0 = Date.now(); const left = () => maxSeconds * 1000 - (Date.now() - t0);
+  const notes: string[] = [];
+  const step = async (label: string, minLeft: number, fn: () => Promise<string>) => {
+    if (left() < minLeft) return;
+    try { notes.push(await fn()); } catch (e) { notes.push(`${label} stopped: ${e instanceof Error ? e.message : "error"}`); }
+  };
+
+  // 1. Companies the enrichment is sure about are approved; clearly wrong ones are rejected. Each approved company goes through the full gate.
+  await step("approve", 120_000, async () => {
+    await db("companies?status=eq.pending&confidence=lt.40", { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status: "rejected" }) });
+    const r = await db(`companies?status=eq.pending&confidence=gte.80&order=confidence.desc&limit=12&select=${COLS}`);
+    const rows: Approved[] = r.ok ? await r.json() : [];
+    if (!rows.length) return "no companies waiting";
+    const ids = rows.map((x) => x.id).join(",");
+    await db(`companies?id=in.(${ids})`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status: "approved" }) });
+    const v = await draftMany(rows);
+    return `${rows.length} approved, ${v.filter((x) => x === "drafted").length} published, ${v.filter((x) => x === "held").length} held back`;
+  });
+  // 2. Listings that lack terms or the deep read (added by hand, from submissions or by older runs).
+  await step("terms", 90_000, async () => `terms read for ${(await fillTerms(Math.min(left() - 60_000, 70_000) + 40_000)).checked}`);
+  await step("deep", 70_000, async () => `deep read for ${(await fillDeep(Math.min(left() - 40_000, 70_000) + 50_000, 1000, "ok")).checked}`);
+  // 3. Thin listings are sorted and the verdicts applied.
+  await step("sort", 60_000, async () => `sorted ${(await classifyLinks(Math.min(left() - 30_000, 60_000) + 40_000, 1000, "thin")).checked}`);
+  await step("apply", 10_000, async () => { const a = await applyVerdicts(); return `${a.swapped} links swapped, ${a.unpublished} unpublished`; });
+  return notes.join("; ");
+}
