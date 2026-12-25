@@ -6,6 +6,7 @@ import { hostOf, skipHost } from "@/lib/enrich/fetch";
 import { fetchAll, findSources, runEnrichment } from "@/lib/enrich/run";
 import { fillTerms } from "@/lib/enrich/terms";
 import { fillDeep } from "@/lib/enrich/deep";
+import { classifyLinks } from "@/lib/enrich/classify";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { slugify } from "@/lib/admin/programs";
 import { AI_CATEGORIES } from "@/lib/ai";
@@ -226,5 +227,15 @@ export async function runDeep(f: FormData) {
   try { const r = await fillDeep(250_000, limit, String(f.get("group") || "ok")); note = `Read the pages of ${r.checked} programs a second time`; }
   catch (e) { note = e instanceof Error && e.message === "not_configured" ? "OpenAI key missing" : `Stopped: ${e instanceof Error ? e.message : "error"}`; }
   await logAction(staff, "deep_run", undefined, note);
+  go({ msg: note });
+}
+
+export async function runClassify(f: FormData) {
+  const staff = await requireSuper();
+  const limit = Math.max(1, Math.min(600, Number(f.get("limit")) || 100));
+  let note = "";
+  try { const r = await classifyLinks(250_000, limit); note = `Sorted ${r.checked} links`; }
+  catch (e) { note = e instanceof Error && e.message === "not_configured" ? "OpenAI key missing" : `Stopped: ${e instanceof Error ? e.message : "error"}`; }
+  await logAction(staff, "classify_run", undefined, note);
   go({ msg: note });
 }

@@ -4,9 +4,10 @@ import { getState, processedToday } from "@/lib/enrich/run";
 import { countMissing } from "@/lib/enrich/details";
 import { termsProgress } from "@/lib/enrich/terms";
 import { deepProgress } from "@/lib/enrich/deep";
+import { classifyProgress } from "@/lib/enrich/classify";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { hostOf } from "@/lib/enrich/fetch";
-import { removeSite, addProgramPagesAsSources, addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, runTerms, runDeep, showTerms, setCap, toggleSource, togglePause } from "./actions";
+import { removeSite, addProgramPagesAsSources, addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, runTerms, runDeep, runClassify, showTerms, setCap, toggleSource, togglePause } from "./actions";
 import SelectAll from "./SelectAll";
 import Submit from "./Submit";
 import ActButton from "./ActButton";
@@ -41,6 +42,27 @@ async function DeepCard({ isSuper }: { isSuper: boolean }) {
           <select name="group" aria-label="Which programs">{d.left.map((x) => <option key={x.group} value={x.group}>{x.label} ({x.left} left)</option>)}</select>
           <input name="limit" type="number" min={1} max={2000} defaultValue={50} style={{ width: 90 }} aria-label="How many programs" />
           <Submit label="Read the next programs" busy="Reading, about four minutes" cls="btn-p" />
+        </form>
+      ) : null}
+    </div>
+  );
+}
+
+async function ClassifyCard({ isSuper }: { isSuper: boolean }) {
+  const c = await classifyProgress();
+  return (
+    <div className="adm-box" style={{ margin: "0 0 22px" }}>
+      <h2>Sort doubtful links</h2>
+      <p className="adm-sub">Listings whose link was judged &quot;not a program page&quot;. Opens each link and decides: real program, partner list only, integrations list, or not a program. Saves a verdict and a reason only, nothing is unpublished. <Link href="/admin/enrichment/links" style={{ textDecoration: "underline" }}>See the results</Link></p>
+      <div style={{ display: "flex", gap: 28, flexWrap: "wrap", margin: "8px 0 14px" }}>
+        {[["Doubtful links", c.total], ["Sorted", c.done], ["Left", c.todo]].map(([l, n]) => (
+          <div key={String(l)}><div className="adm-stat">{n}</div><div className="adm-sub">{l}</div></div>
+        ))}
+      </div>
+      {isSuper ? (
+        <form action={runClassify} style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <input name="limit" type="number" min={1} max={600} defaultValue={100} style={{ width: 90 }} aria-label="How many links" />
+          <Submit label="Sort the next links" busy="Reading, about four minutes" cls="btn-p" />
         </form>
       ) : null}
     </div>
@@ -142,6 +164,7 @@ export default async function Enrichment({ searchParams }: { searchParams: Promi
 
       <TermsCard isSuper={isSuper} />
       <DeepCard isSuper={isSuper} />
+      <ClassifyCard isSuper={isSuper} />
 
       <div className="adm-tabs">{tabLink("review", `Review (${pending})`)}{tabLink("companies", "Companies")}{tabLink("sources", "Sources")}</div>
 

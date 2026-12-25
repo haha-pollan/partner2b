@@ -1,0 +1,57 @@
+// Sorts the listings the first read judged "not a program page": does the company really run a program that outside
+// companies or people can join? Saves a verdict and a short reason on each listing (enrich_proposal.classify). Changes nothing else.
+import { db } from "@/lib/admin/session";
+import { allowedByRobots, extract, hostOf, safeGet } from "./fetch";
+import { askJson } from "./llm";
+
+type Row = { id: number; company: string; program_url: string; enrich_proposal: Record<string, unknown> | null };
+type Ans = { verdict?: string; reason?: string; quote?: string; better_url?: string };
+export const VERDICTS = ["program", "hub_only", "integrations", "not_program"];
+const clean = (s: unknown, n: number) => String(s ?? "").replace(/\s*[—–]\s*/g, ", ").replace(/!/g, ".").replace(/\s+/g, " ").trim().slice(0, n);
+
+const SYS = `You decide what one web page is, for a directory of B2B partner programs. Use only the page text and links given.
+Return JSON: {"verdict":"program|hub_only|integrations|not_program","reason":"under 100 characters","quote":"short quote copied word for word from the page, at most 120 characters","better_url":"a link copied exactly from LINKS or empty"}
+- program: the company itself invites outside companies or people to join a partner, reseller, referral, affiliate, agency, channel or integration-developer program, and the page says how or why to join.
+- hub_only: the page lists or shows partners or partnerships but has no way to join (a partner finder, a news item about a partnership, a locator).
+- integrations: a list of integrations, apps or a marketplace, with no program for outside companies.
+- not_program: anything else (homepage, product, service, blog post, calculator).
+- better_url: only if this page is not a program but a link in LINKS clearly leads to the company's real join page (for example "Become a partner", "Affiliate program"). Otherwise empty.
+No dashes, no exclamation marks.`;
+
+export async function classifyProgress() {
+  const c = async (q: string) => { const r = await db(`programs?select=id&limit=1&published=eq.true&no_public_program=not.is.true&terms_status=eq.not_program&${q}`, { headers: { Prefer: "count=exact" } }); return r.ok ? Number((r.headers.get("content-range") || "").split("/")[1]) || 0 : 0; };
+  const [total, todo] = await Promise.all([c("id=gt.0"), c("enrich_proposal->classify=is.null")]);
+  return { total, todo, done: total - todo };
+}
+
+async function one(row: Row) {
+  let out: Record<string, unknown> = { verdict: "unreadable", reason: "Page could not be read" };
+  try {
+    if (await allowedByRobots(row.program_url)) {
+      const page = await safeGet(row.program_url);
+      if (page.ok) {
+        const ex = extract(page.html, page.url, 6000);
+        const links = ex.links.filter((l) => hostOf(l.href) === hostOf(page.url));
+        const linkSet = new Set(links.map((l) => l.href));
+        const a = await askJson<Ans>(SYS, `COMPANY: ${row.company}\nURL: ${page.url}\nTITLE: ${ex.title}\nPAGE TEXT:\n${ex.text}\n\nLINKS (text | url):\n${links.map((l) => `${l.text} | ${l.href}`).join("\n").slice(0, 8000)}`);
+        if (a && VERDICTS.includes(String(a.verdict))) {
+          const better = a.better_url && linkSet.has(String(a.better_url)) ? String(a.better_url) : "";
+          out = { verdict: a.verdict, reason: clean(a.reason, 100), quote: clean(a.quote, 120), better_url: better };
+        }
+      } else out = { verdict: "unreadable", reason: page.status === 404 || page.status === 410 ? "Link is dead" : "Page could not be read" };
+    } else out = { verdict: "unreadable", reason: "Blocked by robots.txt" };
+  } catch (e) { if (e instanceof Error && e.message.startsWith("openai_")) throw e; }
+  await db(`programs?id=eq.${row.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ enrich_proposal: { ...(row.enrich_proposal ?? {}), classify: out } }) });
+}
+
+export async function classifyLinks(maxMs: number, limit = 100000): Promise<{ checked: number }> {
+  const t0 = Date.now(); let checked = 0;
+  while (Date.now() - t0 < maxMs - 40_000 && checked < limit) {
+    const r = await db(`programs?select=id,company,program_url,enrich_proposal&published=eq.true&no_public_program=not.is.true&terms_status=eq.not_program&enrich_proposal->classify=is.null&order=id.asc&limit=${Math.min(18, limit - checked)}`);
+    const rows: Row[] = r.ok ? await r.json() : [];
+    if (!rows.length) break;
+    const q = [...rows];
+    await Promise.all(Array.from({ length: 6 }, async () => { for (let c = q.shift(); c; c = q.shift()) { await one(c); checked++; } }));
+  }
+  return { checked };
+}
