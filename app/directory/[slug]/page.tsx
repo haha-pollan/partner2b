@@ -82,7 +82,14 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
   const read = !!t; // the official page was read and terms are shown
   const tiers = p.tiers.map(splitTier);
   const benefits = p.benefits ?? [];
-  const steps = p.how_it_works ?? [];
+  const dp = (p.deep ?? {}) as { steps?: string[]; partners?: string[]; tier_details?: { name: string; requirement: string }[]; cookie_days?: number; min_payout?: string; payout_schedule?: string };
+  const steps = p.how_it_works?.length ? p.how_it_works : Array.isArray(dp.steps) && dp.steps.length >= 3 ? dp.steps : [];
+  // Tier requirements: only text that states something measurable, never a description of the tier.
+  const REQ = /\d|certif|revenue|volume|pipeline|deals?|customers?|agreement|vetting|training|accredit|specializ|quota|referr(?:al|ed)s?\b/i;
+  const reqOf = (name: string) => (dp.tier_details ?? []).find((x) => x.name.toLowerCase() === name.toLowerCase() && REQ.test(x.requirement) && x.requirement.length <= 110)?.requirement ?? "";
+  // Partners named on the program page: real company names only, not partner types.
+  const TYPEWORD = /^(technology|consult\w*|system integrators?|resellers?|value.?added resellers?|agenc\w+|isvs?|msps?|channel|referral|advisory|services?|strategic|alliances?|partners?|integrators?|distributors?|oems?|marketplaces?|solutions?)\b/i;
+  const partnerNames = [...new Set((dp.partners ?? []).filter((n) => n.length >= 2 && n.length <= 40 && n.split(" ").length <= 5 && !TYPEWORD.test(n) && !/\b(technology|channel|services|consulting|strategic|alliance|partners?)$/i.test(n)))];
   const who = t && Array.isArray(t.who) && t.who.length ? (t.who as string[]).join(", ") : "";
   const regions = t && Array.isArray(t.regions) ? (t.regions as string[]).filter((r) => r !== "Global") : [];
   const accepting = t && typeof t.accepting === "string" ? t.accepting : "";
@@ -114,6 +121,9 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
   if (payType) payRows.push(["Payment", payType]);
   if (t && typeof t.duration === "string") payRows.push(["Duration", t.duration]);
   if (t && typeof t.payout === "string") payRows.push(["Payout", t.payout]);
+  if (dp.payout_schedule && !payRows.some(([k]) => k === "Payout")) payRows.push(["Payout timing", dp.payout_schedule]);
+  if (dp.min_payout) payRows.push(["Minimum payout", dp.min_payout]);
+  if (typeof dp.cookie_days === "number") payRows.push(["Tracking window", `${dp.cookie_days} days`]);
 
   // How it compares
   const showCompare = !p.no_public_program && stats.total >= 8 && (tiers.length > 0 || !!rate || !!payType);
@@ -215,7 +225,8 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
             <p style={{ ...bodyP, maxWidth: 760 }}>{co} has {tiers.length} partner tiers. Partners move up as they meet the requirements on the official page.</p>
           </div>
           <div style={{ marginTop: 36 }}>
-            {tiers.slice(0, 6).map(([name, note], i) => {
+            {tiers.slice(0, 6).map(([name, note0], i) => {
+              const note = note0 || reqOf(name);
               const [bg, tx, ind] = STAIR[i];
               return (
                 <div key={name + i} className="stair" style={{ background: bg, color: tx, marginLeft: `${ind}%` }}>
@@ -280,6 +291,18 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
             </section>
           )}
         </div>
+      )}
+
+      {/* Partners named on the program page */}
+      {partnerNames.length >= 4 && (
+        <section className="wrap" style={{ marginTop: "clamp(60px,8vw,90px)" }}>
+          {wide(`Partners of ${co}`)}
+          <p style={{ ...bodyP, maxWidth: 760 }}>Companies {co} names as its partners on the official page.</p>
+          <div style={{ marginTop: 28, display: "flex", flexWrap: "wrap", gap: 10 }}>
+            {partnerNames.slice(0, 24).map((n) => <span key={n} className="pill" style={{ fontSize: 17, padding: "10px 18px", background: "#FFFFFF" }}>{n}</span>)}
+            {partnerNames.length > 24 && <span className="pill" style={{ fontSize: 17, padding: "10px 18px", background: "#A8FF5C", color: "#0A0A0B" }}>and {partnerNames.length - 24} more</span>}
+          </div>
+        </section>
       )}
 
       {/* About, only when it says something new */}
