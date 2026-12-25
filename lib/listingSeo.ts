@@ -5,7 +5,7 @@ import { companyDescription } from "./describe";
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const norm = (s: string | null | undefined) => (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const monthYear = (d: string) => new Date(d).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
-const T = (p: Program) => (p.terms_public && p.terms ? (p.terms as Record<string, unknown>) : null);
+export const T = (p: Program) => (p.terms_public && p.terms ? (p.terms as Record<string, unknown>) : null);
 const where = (p: Program) => (p.region === "Global" ? " worldwide" : ` in ${p.region}`);
 const typesOf = (p: Program) => (p.program_types.length ? p.program_types : [p.primary_type]).map((t) => t.toLowerCase());
 const models = (p: Program) => p.commission_models.filter((m) => m !== "Not published").map((m) => m.toLowerCase());
@@ -19,7 +19,7 @@ export function aboutIsNew(p: Program): boolean {
   return !(a === b || a.includes(b) || b.includes(a));
 }
 
-function rateText(p: Program): string {
+export function rateText(p: Program): string {
   const t = T(p);
   const c = t?.commission as { text?: string } | undefined;
   const pay = ({ recurring: "recurring", one_time: "one time", limited: "for a limited period" } as Record<string, string>)[String(t?.payment)] ?? "";
