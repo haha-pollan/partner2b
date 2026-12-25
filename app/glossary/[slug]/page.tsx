@@ -85,6 +85,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <Link href={hubHref(t.link.href)} className="btn btn-s" style={{ display: "inline-block" }}>{t.link.label}</Link>
             </p>
           )}
+          {t.article && (
+            <p style={{ margin: "22px 0 0", fontSize: 18, lineHeight: 1.65, color: "#ECECEE" }}>
+              Read more: <Link href={t.article.href} style={{ color: accent, textDecoration: "underline" }}>{t.article.label}</Link>
+            </p>
+          )}
           <h2 style={{ margin: "52px 0 0", fontWeight: 400, fontSize: 24, letterSpacing: 0, color: accent }}>Common questions</h2>
           {t.faqs.map(([q, a]) => (
             <div key={q} style={{ marginTop: 24 }}>
