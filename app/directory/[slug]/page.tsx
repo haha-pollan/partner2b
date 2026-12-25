@@ -11,6 +11,7 @@ import { getPrograms, getProgram, getRelated, commissionLabel, listingTags, term
 import { isAi } from "@/lib/ai";
 import { hubForCategory } from "@/lib/hubs";
 import { BenefitIcon } from "@/components/BenefitIcon";
+import { aboutIsNew, glance, listingFaqs } from "@/lib/listingSeo";
 
 export const revalidate = 604800;
 
@@ -62,6 +63,8 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
   const p = await getProgram(slug);
   if (!p) notFound();
   const related = await getRelated(p.product_category, p.id);
+  const faqs = listingFaqs(p);
+  const hub = hubForCategory(p.product_category);
 
   return (
     <div style={{ overflow: "hidden" }}>
@@ -75,7 +78,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 28, marginTop: 28, flexWrap: "wrap" }}>
             <Tile type={p.primary_type} size={120} domain={p.domain} />
-            <h1 style={{ fontWeight: 400, fontSize: "clamp(26px,4.2vw,68px)", lineHeight: 1, letterSpacing: 0 }}>{p.company}</h1>
+            <h1 style={{ fontWeight: 400, fontSize: "clamp(26px,4.2vw,68px)", lineHeight: 1, letterSpacing: 0 }}>{p.company} {p.no_public_program ? "partnerships" : "partner program"}</h1>
           </div>
           {p.product_note && <div style={{ marginTop: 12, fontSize: 20, fontWeight: 400 }}>{p.product_note}</div>}
           <p style={{ margin: "24px 0 0", maxWidth: 760, fontSize: 22, lineHeight: 1.5, fontWeight: 400 }}>{p.description}</p>
@@ -99,9 +102,15 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
         <div className="wrap" style={{ display: "flex", gap: 40, alignItems: "flex-start", flexWrap: "wrap" }}>
           <div style={{ flex: "1 1 620px", minWidth: 0 }}>
             <section style={{ marginBottom: 64 }}>
-              <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0 }}>About {p.company}</h2>
-              <p style={{ margin: "20px 0 0", maxWidth: 760, fontSize: 20, lineHeight: 1.6, fontWeight: 400 }}>{companyDescription(p)}</p>
+              <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0 }}>{p.company} {p.no_public_program ? "partnerships" : "partner program"} at a glance</h2>
+              <p style={{ margin: "20px 0 0", maxWidth: 760, fontSize: 20, lineHeight: 1.6, fontWeight: 400 }}>{glance(p)}</p>
             </section>
+            {aboutIsNew(p) && (
+              <section style={{ marginBottom: 64 }}>
+                <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0 }}>About {p.company}</h2>
+                <p style={{ margin: "20px 0 0", maxWidth: 760, fontSize: 20, lineHeight: 1.6, fontWeight: 400 }}>{companyDescription(p)}</p>
+              </section>
+            )}
             {p.no_public_program && (
               <section style={{ marginBottom: 64 }}>
                 <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0 }}>How to partner with {p.company}</h2>
@@ -148,6 +157,16 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
               </section>
             )}
 
+            <section style={{ marginTop: 64 }}>
+              <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0 }}>Frequently asked questions</h2>
+              {faqs.map((x) => (
+                <div key={x.q} style={{ marginTop: 28 }}>
+                  <h3 style={{ fontWeight: 400, fontSize: 21, lineHeight: 1.3 }}>{x.q}</h3>
+                  <p style={{ margin: "10px 0 0", maxWidth: 760, fontSize: 19, lineHeight: 1.6, fontWeight: 400 }}>{x.a}</p>
+                </div>
+              ))}
+              {hub && <p style={{ marginTop: 32, fontSize: 19 }}>Compare with other programs: <Link href={`/partner-programs/${hub.slug}`} style={{ textDecoration: "underline" }}>{p.product_category} partner programs</Link></p>}
+            </section>
           </div>
 
           <aside className="facts cut" style={{ flex: "0 0 380px", maxWidth: "100%" }}>
@@ -207,10 +226,15 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "Organization",
-            name: p.company,
-            ...(p.domain ? { url: `https://${p.domain}` } : {}),
-            description: companyDescription(p),
+            "@graph": [
+              { "@type": "Organization", name: p.company, ...(p.domain ? { url: `https://${p.domain}` } : {}), description: p.description || companyDescription(p) },
+              { "@type": "BreadcrumbList", itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Directory", item: "https://partner2b.com/directory" },
+                ...(hub ? [{ "@type": "ListItem", position: 2, name: p.product_category, item: `https://partner2b.com/partner-programs/${hub.slug}` }] : []),
+                { "@type": "ListItem", position: hub ? 3 : 2, name: p.company },
+              ] },
+              { "@type": "FAQPage", mainEntity: faqs.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) },
+            ],
           }).replace(/</g, "\\u003c"),
         }}
       />
