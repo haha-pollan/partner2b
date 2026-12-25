@@ -33,6 +33,7 @@ values (
 </tbody>
 </table>
 <p>Referral programs are built around one promise, a payment for an introduction, so the payment is the first thing they state. Technology programs are mostly about integrations and co-selling. Their economics are often agreed one partner at a time, which is a likely reason three in four say nothing. That is our reading of the numbers, not something the data proves.</p>
+<p>For what each type does and needs beyond pay, see <a href="/post/types-of-b2b-partners-what-each-one-does-and-earns">types of B2B partners</a>.</p>
 <h2>What are typical partner program commission rates?</h2>
 <p>Only some programs state a percentage. Where they do, the picture is tighter than the ranges suggest.</p>
 <table>

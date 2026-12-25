@@ -7,4 +7,5 @@ export type Term = {
   faqs: [string, string][];
   related: string[];
   link?: { label: string; href: string };
+  article?: { label: string; href: string };
 };

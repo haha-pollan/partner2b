@@ -109,6 +109,7 @@ export const A: Term[] = [
     ],
     related: ["value-added-reseller", "referral-partner", "oem-partner", "channel-partner"],
     link: { label: "Browse reseller programs", href: "/directory?type=Reseller" },
+    article: { label: "Types of B2B partners: what each one does and earns", href: "/post/types-of-b2b-partners-what-each-one-does-and-earns" },
   },
   {
     slug: "value-added-reseller", term: "Value-added reseller (VAR)", group: "Programs and models",
@@ -123,6 +124,7 @@ export const A: Term[] = [
     ],
     related: ["reseller", "system-integrator", "channel-partner"],
     link: { label: "Browse reseller programs", href: "/directory?type=Reseller" },
+    article: { label: "Types of B2B partners: what each one does and earns", href: "/post/types-of-b2b-partners-what-each-one-does-and-earns" },
   },
   {
     slug: "referral-partner", term: "Referral partner", group: "Programs and models",
@@ -137,6 +139,7 @@ export const A: Term[] = [
     ],
     related: ["referral-program", "reseller", "partner-commission", "revenue-share"],
     link: { label: "Browse referral programs", href: "/directory?type=Referral" },
+    article: { label: "Types of B2B partners: what each one does and earns", href: "/post/types-of-b2b-partners-what-each-one-does-and-earns" },
   },
   {
     slug: "referral-program", term: "Referral program", group: "Programs and models",
@@ -165,6 +168,7 @@ export const A: Term[] = [
     ],
     related: ["isv", "partner-marketplace", "co-marketing", "partner-program"],
     link: { label: "Browse technology programs", href: "/directory?type=Technology" },
+    article: { label: "Types of B2B partners: what each one does and earns", href: "/post/types-of-b2b-partners-what-each-one-does-and-earns" },
   },
   {
     slug: "isv", term: "ISV (independent software vendor)", group: "Programs and models",
@@ -193,6 +197,7 @@ export const A: Term[] = [
     ],
     related: ["reseller", "technology-partner", "channel-partner"],
     link: { label: "Browse OEM and white label programs", href: "/directory?type=OEM%20or%20white%20label" },
+    article: { label: "Types of B2B partners: what each one does and earns", href: "/post/types-of-b2b-partners-what-each-one-does-and-earns" },
   },
   {
     slug: "managed-service-provider-(msp)", term: "Managed service provider (MSP)", group: "Programs and models",
@@ -207,6 +212,7 @@ export const A: Term[] = [
     ],
     related: ["channel-partner", "reseller", "system-integrator"],
     link: { label: "Browse MSP programs", href: "/directory?type=MSP" },
+    article: { label: "Types of B2B partners: what each one does and earns", href: "/post/types-of-b2b-partners-what-each-one-does-and-earns" },
   },
   {
     slug: "system-integrator", term: "System integrator", group: "Programs and models",
@@ -221,6 +227,7 @@ export const A: Term[] = [
     ],
     related: ["value-added-reseller", "managed-service-provider-(msp)", "ai-integrator"],
     link: { label: "Browse services programs", href: "/directory?type=Services" },
+    article: { label: "Types of B2B partners: what each one does and earns", href: "/post/types-of-b2b-partners-what-each-one-does-and-earns" },
   },
   {
     slug: "distributor", term: "Distributor", group: "Programs and models",
