@@ -128,3 +128,63 @@ export function termRows(p: Program): [string, string][] {
   if (typeof t.fees === "string") out.push(["Joining", t.fees]);
   return out;
 }
+
+// A listing with nothing beyond its description: no tiers, benefits, steps or published terms. These stay on the site
+// but are kept out of search and the sitemap until real details are added.
+export const isThin = (p: Program): boolean =>
+  !p.no_public_program && !p.tiers.length && !(p.benefits?.length) && !(p.how_it_works?.length) && !p.terms_public && !p.company_updated_at;
+
+export async function thinSlugs(): Promise<Set<string>> {
+  const out = new Set<string>();
+  const f = "published=eq.true&no_public_program=not.is.true&terms_public=is.false&company_updated_at=is.null&and=(or(tiers.is.null,tiers.eq.{}),or(benefits.is.null,benefits.eq.{}),or(how_it_works.is.null,how_it_works.eq.{}))";
+  for (let off = 0; off < 20_000; off += 1000) {
+    const res = await fetch(`${URL}/rest/v1/programs?select=slug&${f}&order=id.asc&limit=1000&offset=${off}`, { headers: { apikey: KEY }, next: { revalidate: 604800, tags: ["programs"] } });
+    if (!res.ok) return new Set();
+    const rows = (await res.json()) as { slug: string }[];
+    rows.forEach((r) => out.add(r.slug));
+    if (rows.length < 1000) break;
+  }
+  return out;
+}
+
+
+// Counts for the "how it compares" block: how many programs in a category publish tiers, recurring commission or a percentage rate.
+// Terms counts only cover programs whose official page we have read, so they are labelled as "state" or "publish".
+export type CategoryStats = { total: number; tiers: number; recurring: number; pct: number };
+async function countOf(filter: string): Promise<number> {
+  const res = await fetch(`${URL}/rest/v1/programs?select=id&published=eq.true&${filter}&limit=1`, {
+    method: "HEAD",
+    headers: { apikey: KEY, Prefer: "count=exact" },
+    next: { revalidate: 604800, tags: ["programs"] },
+  });
+  if (!res.ok) return 0;
+  const m = /\/(\d+)$/.exec(res.headers.get("content-range") ?? "");
+  return m ? Number(m[1]) : 0;
+}
+export async function getCategoryStats(category: string): Promise<CategoryStats> {
+  const c = `product_category=eq.${encodeURIComponent(category)}&no_public_program=not.is.true`;
+  const [total, tiers, recurring, pct] = await Promise.all([
+    countOf(c),
+    countOf(`${c}&and=(tiers.not.is.null,tiers.neq.{})`),
+    countOf(`${c}&terms_public=is.true&terms->>payment=eq.recurring`),
+    countOf(`${c}&terms_public=is.true&terms->commission->>pct_min=not.is.null`),
+  ]);
+  return { total, tiers, recurring, pct };
+}
+
+// Up to 3 similar programs: same category and program type first, programs with read terms before the rest.
+export async function getSimilar(p: Program, n = 3): Promise<Program[]> {
+  const cols = `${LIST_COLS},terms,terms_public`;
+  const base = `${URL}/rest/v1/programs?select=${cols}&published=eq.true&no_public_program=not.is.true&product_category=eq.${encodeURIComponent(p.product_category)}&id=neq.${p.id}`;
+  const order = "&order=terms_public.desc.nullslast,company.asc,id.asc";
+  const get = async (extra: string, lim: number) => {
+    const res = await fetch(`${base}${extra}${order}&limit=${lim}`, { headers: { apikey: KEY }, next: { revalidate: 604800, tags: ["programs"] } });
+    if (!res.ok) return [] as Program[];
+    return ((await res.json()) as ListRow[]).map((r) => ({ ...r, benefits: [], company_description: null, requirements: null, how_it_works: null }));
+  };
+  const same = await get(`&primary_type=eq.${encodeURIComponent(p.primary_type)}`, n);
+  if (same.length >= n) return same;
+  const ids = new Set(same.map((r) => r.id));
+  const more = (await get("", n + same.length)).filter((r) => !ids.has(r.id));
+  return [...same, ...more].slice(0, n);
+}

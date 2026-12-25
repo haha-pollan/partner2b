@@ -6,11 +6,11 @@ import { Footer } from "@/components/Footer";
 import { BuilderCta } from "@/components/BuilderCta";
 import { Tile } from "@/components/Tile";
 import { companyDescription } from "@/lib/describe";
-import { Glyph } from "@/components/Tile";
-import { getPrograms, getProgram, getRelated, commissionLabel, listingTags, termRows } from "@/lib/programs";
+import { getPrograms, getProgram, getSimilar, getCategoryStats, listingTags, isThin } from "@/lib/programs";
 import { isAi } from "@/lib/ai";
 import { hubForCategory } from "@/lib/hubs";
-import { BenefitIcon } from "@/components/BenefitIcon";
+import { Toby } from "@/components/Toby";
+import { aboutIsNew, glance, listingFaqs, rateText, T } from "@/lib/listingSeo";
 
 export const revalidate = 604800;
 
@@ -54,163 +54,337 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description,
     alternates: { canonical: `/directory/${p.slug}` },
+    ...(isThin(p) ? { robots: { index: false, follow: true } } : {}),
   };
 }
+
+const STAIR: [string, string, number][] = [
+  ["#FFFFFF", "#0A0A0B", 0], ["#A8FF5C", "#0A0A0B", 4], ["#7C5CFF", "#FFFFFF", 8],
+  ["#FFFFFF", "#0A0A0B", 12], ["#A8FF5C", "#0A0A0B", 16], ["#7C5CFF", "#FFFFFF", 20],
+];
+const monthYear = (d: string) => new Date(d).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+const splitTier = (t: string): [string, string] => {
+  const m = /^(.*?)\s*\((.*)\)\s*$/.exec(t);
+  return m ? [m[1].trim(), m[2].trim()] : [t.trim(), ""];
+};
 
 export default async function ProgramPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = await getProgram(slug);
   if (!p) notFound();
-  const related = await getRelated(p.product_category, p.id);
+  const [similar, stats] = await Promise.all([getSimilar(p), getCategoryStats(p.product_category)]);
+  const faqs = listingFaqs(p);
+  const hub = hubForCategory(p.product_category);
+  const t = T(p);
+  const co = p.company;
+  const rate = rateText(p);
+  const models = p.commission_models.filter((m) => m !== "Not published");
+  const read = !!t; // the official page was read and terms are shown
+  const tiers = p.tiers.map(splitTier);
+  const benefits = p.benefits ?? [];
+  const steps = p.how_it_works ?? [];
+  const who = t && Array.isArray(t.who) && t.who.length ? (t.who as string[]).join(", ") : "";
+  const regions = t && Array.isArray(t.regions) ? (t.regions as string[]).filter((r) => r !== "Global") : [];
+  const accepting = t && typeof t.accepting === "string" ? t.accepting : "";
+  const comm = (t?.commission ?? {}) as { text?: string; pct_min?: number; pct_max?: number };
+  const pctText = typeof comm.pct_min === "number" ? (typeof comm.pct_max === "number" && comm.pct_max !== comm.pct_min ? `${comm.pct_min}% to ${comm.pct_max}%` : `${comm.pct_min}%`) : "";
+  const payType = t ? ({ recurring: "Recurring", one_time: "One time", limited: "Limited period" } as Record<string, string>)[String(t.payment)] ?? "" : "";
+  const checked = p.verified_at ? monthYear(p.verified_at) : "";
+  const noRate = "Not published";
+
+  // Key facts: every row has a value or says it is not published
+  const facts: [string, string, boolean][] = [];
+  if (!p.no_public_program) {
+    facts.push(["Commission", rate || (models.length ? `${models.join(", ")}, rate not published` : noRate), !rate]);
+  }
+  facts.push([p.no_public_program ? "Partner type" : "Who can join", who || p.program_types.join(", "), false]);
+  if (accepting) facts.push(["New partners", accepting, false]);
+  if (tiers.length) facts.push(["Tiers", `${tiers.length} tier${tiers.length > 1 ? "s" : ""}`, false]);
+  if (t && typeof t.marketing_support === "boolean") facts.push(["Marketing support", t.marketing_support ? "Yes" : "No", false]);
+  if (t && t.deal_registration === true) facts.push(["Deal registration", "Yes", false]);
+  if (t && t.mdf === true) facts.push(["MDF", "Yes", false]);
+  if (read && !p.no_public_program) facts.push(["Joining fee", typeof t!.fees === "string" ? (t!.fees as string) : noRate, typeof t!.fees !== "string"]);
+  facts.push(["Region", regions.length ? regions.join(", ") : p.region, false]);
+  facts.push(["Category", p.product_category, false]);
+  if (p.no_public_program) facts.push(["Terms", "On request, contact the company", false]);
+
+  // Commission and payouts block
+  const payRows: [string, string][] = [];
+  if (pctText) payRows.push(["Rate", pctText]);
+  if (payType) payRows.push(["Payment", payType]);
+  if (t && typeof t.duration === "string") payRows.push(["Duration", t.duration]);
+  if (t && typeof t.payout === "string") payRows.push(["Payout", t.payout]);
+
+  // How it compares
+  const showCompare = !p.no_public_program && stats.total >= 8 && (tiers.length > 0 || !!rate || !!payType);
+  const statCards: { n: number; l: string; bg: string; fg: string }[] = [
+    { n: stats.total, l: `programs in ${p.product_category}`, bg: "#FFFFFF", fg: "#0A0A0B" },
+    ...(stats.tiers ? [{ n: stats.tiers, l: "publish partner tiers", bg: "#A8FF5C", fg: "#0A0A0B" }] : []),
+    ...(stats.recurring ? [{ n: stats.recurring, l: "state recurring commission", bg: "#7C5CFF", fg: "#FFFFFF" }] : []),
+    ...(stats.pct ? [{ n: stats.pct, l: "publish a percentage rate", bg: "#FFFFFF", fg: "#0A0A0B" }] : []),
+  ];
+  const sits: [string, string][] = [["Publishes partner tiers", tiers.length ? `Yes, ${tiers.length} tiers` : "No"]];
+  if (read) {
+    sits.push(["Publishes a commission rate", rate ? "Yes" : "No"]);
+    sits.push(["Recurring commission", payType === "Recurring" ? "Yes" : payType ? "No" : "Not stated"]);
+    if (typeof t!.marketing_support === "boolean") sits.push(["Marketing support", t!.marketing_support ? "Yes" : "No"]);
+    if (accepting) sits.push(["New partners", accepting]);
+  }
+
+  const wide = (h: string) => <h2 className="sectitle" style={{ fontSize: "clamp(24px,2.6vw,34px)" }}>{h}</h2>;
+  const bodyP: React.CSSProperties = { margin: "20px 0 0", maxWidth: 640, fontSize: 19, lineHeight: 1.6, fontWeight: 400 };
 
   return (
     <div style={{ overflow: "hidden" }}>
       <div style={{ position: "relative" }}>
         <Nav />
-        <div className="wrap" style={{ padding: "8px var(--margin) clamp(36px,9vw,80px)" }}>
+        <div className="wrap" style={{ padding: "8px var(--margin) clamp(36px,7vw,70px)" }}>
           <div style={{ fontSize: 15, fontWeight: 400, display: "flex", gap: 8, flexWrap: "wrap" }}>
             <Link href="/directory" style={{ textDecoration: "underline" }}>Directory</Link><span>/</span>
             {isAi(p) && (<><Link href="/ai" style={{ textDecoration: "underline" }}>AI programs</Link><span>/</span></>)}
-            {hubForCategory(p.product_category) ? <Link href={`/partner-programs/${hubForCategory(p.product_category)!.slug}`} style={{ textDecoration: "underline" }}>{p.product_category}</Link> : <span>{p.product_category}</span>}<span>/</span><span>{p.company}</span>
+            {hub ? <Link href={`/partner-programs/${hub.slug}`} style={{ textDecoration: "underline" }}>{p.product_category}</Link> : <span>{p.product_category}</span>}<span>/</span><span>{co}</span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 28, marginTop: 28, flexWrap: "wrap" }}>
-            <Tile type={p.primary_type} size={120} domain={p.domain} />
-            <h1 style={{ fontWeight: 400, fontSize: "clamp(26px,4.2vw,68px)", lineHeight: 1, letterSpacing: 0 }}>{p.company}</h1>
-          </div>
-          {p.product_note && <div style={{ marginTop: 12, fontSize: 20, fontWeight: 400 }}>{p.product_note}</div>}
-          <p style={{ margin: "24px 0 0", maxWidth: 760, fontSize: 22, lineHeight: 1.5, fontWeight: 400 }}>{p.description}</p>
-          <div style={{ marginTop: 28, display: "flex", gap: 10, flexWrap: "wrap" }}>
-            {isAi(p) && <span className="aibadge" style={{ alignSelf: "center" }}>AI</span>}
-            {p.program_types.map((t) => (<span key={t} className="pill">{t}</span>))}
-            <span className="tag" style={{ background: "#ECECEE" }}>{p.region}</span>
-            <span className="tag" style={{ background: "#ECECEE" }}>{p.product_category}</span>
-            {p.commission_models.some((c) => c !== "Not published") && <span className="tag" style={{ background: "#ECECEE" }}>{commissionLabel(p)}</span>}
-            {p.no_public_program && <span className="tag" style={{ background: "#ECECEE" }}>Terms on request</span>}
-          </div>
-          <div style={{ marginTop: 36, display: "flex", gap: 10, flexWrap: "wrap", maxWidth: 800 }}>
-            <a href={p.program_url} target="_blank" rel="noopener noreferrer" className="btn btn-s" style={{ display: "inline-block" }}>
-              {p.no_public_program ? `Contact ${p.company} about partnering` : "Visit the official program page"}
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div style={{ position: "relative", padding: "clamp(36px,9vw,80px) 0 clamp(36px,9vw,96px)" }}>
-        <div className="wrap" style={{ display: "flex", gap: 40, alignItems: "flex-start", flexWrap: "wrap" }}>
-          <div style={{ flex: "1 1 620px", minWidth: 0 }}>
-            <section style={{ marginBottom: 64 }}>
-              <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0 }}>About {p.company}</h2>
-              <p style={{ margin: "20px 0 0", maxWidth: 760, fontSize: 20, lineHeight: 1.6, fontWeight: 400 }}>{companyDescription(p)}</p>
-            </section>
-            {p.no_public_program && (
-              <section style={{ marginBottom: 64 }}>
-                <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0 }}>How to partner with {p.company}</h2>
-                <p style={{ margin: "20px 0 0", maxWidth: 760, fontSize: 20, lineHeight: 1.6, fontWeight: 400 }}>{p.company} does not publish partner program terms such as tiers or commission. Agencies, consultancies and service firms usually agree the terms with each partner, so the way to learn more is to get in touch through their official page.</p>
-              </section>
-            )}
-            {p.tiers.length > 0 && (
-              <section>
-                <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0 }}>Partner tiers</h2>
-                <div style={{ marginTop: 20, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 14 }}>
-                  {p.tiers.map((t, i) => (
-                    <div key={t} className="card cut">
-                      <div style={{ fontFamily: "'Michroma',sans-serif", fontWeight: 400, fontSize: 24, color: "#A8FF5C", background: "#0A0A0B", display: "inline-block", padding: "2px 12px" }}>{i + 1}</div>
-                      <div style={{ marginTop: 14, fontSize: 20, fontWeight: 400, lineHeight: 1.25 }}>{t}</div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-            {p.benefits.length > 0 && (
-              <section style={{ marginTop: 64 }}>
-                <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0 }}>What partners get</h2>
-                <div style={{ marginTop: 20, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 14 }}>
-                  {p.benefits.map((b, i) => (
-                    <div key={b} className="card cut" style={{ display: "flex", gap: 18, alignItems: "flex-start", minHeight: 110 }}>
-                      <BenefitIcon text={b} index={i} />
-                      <span style={{ fontFamily: "'Michroma',sans-serif", fontWeight: 400, fontSize: 17, letterSpacing: 0, lineHeight: 1.25 }}>{b}</span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-            {p.how_it_works && p.how_it_works.length > 0 && (
-              <section style={{ marginTop: 64 }}>
-                <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0 }}>How the program works</h2>
-                <div style={{ marginTop: 16 }}>
-                  {p.how_it_works.map((step, i) => (
-                    <div key={i} style={{ display: "flex", gap: 28, alignItems: "center", padding: "18px 0", borderTop: i === 0 ? 0 : "2px solid #0A0A0B" }}>
-                      <div style={{ fontFamily: "'Michroma',sans-serif", fontWeight: 400, fontSize: 40, letterSpacing: 0, lineHeight: 1, flex: "0 0 80px" }}>{String(i + 1).padStart(2, "0")}</div>
-                      <div style={{ fontSize: 20, fontWeight: 400, lineHeight: 1.35 }}>{step}</div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-          </div>
-
-          <aside className="facts cut" style={{ flex: "0 0 380px", maxWidth: "100%" }}>
-            <h2 style={{ fontWeight: 400, fontSize: 22, letterSpacing: 0 }}>{p.no_public_program ? "Company facts" : "Program facts"}</h2>
-            {listingTags(p).length > 0 && (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
-                {listingTags(p).map((t) => (
-                  <span key={t.label} style={{ display: "inline-block", padding: "5px 12px", borderRadius: 999, fontSize: 14, background: t.kind === "company" ? "#A8FF5C" : "#ECECEE", color: "#0A0A0B" }}>{t.label}</span>
+          <div style={{ display: "flex", gap: "clamp(28px,4vw,60px)", alignItems: "flex-start", flexWrap: "wrap", marginTop: 28 }}>
+            <div style={{ flex: "1 1 520px", minWidth: 0 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
+                <Tile type={p.primary_type} size={96} domain={p.domain} />
+                <h1 style={{ fontWeight: 400, fontSize: "clamp(22px,2.7vw,40px)", lineHeight: 1.15, letterSpacing: 0, flex: "1 1 280px" }}>{co} {p.no_public_program ? "partnerships" : "partner program"}</h1>
+              </div>
+              {p.product_note && <div style={{ marginTop: 14, fontSize: 19, fontWeight: 400 }}>{p.product_note}</div>}
+              <p style={{ margin: "22px 0 0", maxWidth: 640, fontSize: 20, lineHeight: 1.55, fontWeight: 400 }}>{p.description}</p>
+              <div style={{ marginTop: 24, display: "flex", gap: 10, flexWrap: "wrap" }}>
+                {isAi(p) && <span className="aibadge" style={{ alignSelf: "center" }}>AI</span>}
+                {p.program_types.map((x) => (<span key={x} className="pill">{x}</span>))}
+                <span className="tag">{p.region}</span>
+                {listingTags(p).map((x) => (
+                  <span key={x.label} className="pill" style={x.label.startsWith("Checked") ? { background: "#7C5CFF", color: "#fff" } : x.kind === "company" ? undefined : { background: "#ECECEE", color: "#4A4B51" }}>{x.label}</span>
                 ))}
               </div>
-            )}
-            <dl style={{ margin: 0 }}>
-              <dt>{p.no_public_program ? "Partner type" : "Program type"}</dt><dd>{p.program_types.join(", ")}</dd>
-              <dt>Product category</dt><dd>{p.product_category}</dd>
-              <dt>Region</dt><dd>{p.region}</dd>
-              {p.no_public_program ? (<><dt>Terms</dt><dd>On request, contact the company</dd></>) : (<><dt>Commission</dt><dd>{p.commission_models.some((c) => c !== "Not published") ? commissionLabel(p) : "Provided by the company"}</dd><dt>Partner tiers</dt><dd>{p.tiers.length ? p.tiers.join(", ") : "Provided by the company"}</dd></>)}
-              {p.requirements && (<><dt>Requirements</dt><dd>{p.requirements}</dd></>)}
-              {termRows(p).map(([k, v]) => (<span key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></span>))}
-              
-            </dl>
-            <a href={p.program_url} target="_blank" rel="noopener noreferrer" className="btn btn-p" style={{ display: "block", marginTop: 28, textAlign: "center" }}>{p.no_public_program ? "Get in touch" : "Explore partner program"}</a>
-            <div style={{ marginTop: 24, paddingTop: 16, borderTop: "1px solid #3A3B40", fontSize: 13, lineHeight: 1.5, color: "#85868B" }}>
-              <div>{p.company_updated_at ? "Terms provided by the company. " : ""}<a href={p.program_url} target="_blank" rel="noopener noreferrer" style={{ color: "#B9BABD", textDecoration: "underline" }}>Official page</a></div>
-              <div style={{ marginTop: 8 }}>Is this your program? <Link href={`/claim?listing=${p.slug}`} style={{ color: "#B9BABD", textDecoration: "underline" }}>Update this listing</Link></div>
+              <div style={{ marginTop: 32, display: "flex", gap: 14, flexWrap: "wrap" }}>
+                <a href={p.program_url} target="_blank" rel="noopener noreferrer" className="btn btn-p" style={{ minWidth: 270, textAlign: "center" }}>
+                  {p.no_public_program ? `Contact ${co}` : "Visit the official page"}
+                </a>
+                <Link href={hub ? `/partner-programs/${hub.slug}` : "/directory"} className="btn btn-s" style={{ minWidth: 270, textAlign: "center" }}>Compare programs</Link>
+              </div>
             </div>
-          </aside>
+            <aside className="facts cut" style={{ flex: "0 1 460px", minWidth: 0, maxWidth: "100%" }}>
+              <h2 style={{ fontSize: 22, fontWeight: 400, letterSpacing: 0 }}>{p.no_public_program ? "Company facts" : "Key facts"}</h2>
+              <dl style={{ margin: 0 }}>
+                {facts.map(([k, v, np]) => (
+                  <span key={k} style={{ display: "contents" }}><dt>{k}</dt><dd style={np ? { color: "#6A6B71" } : undefined}>{v}</dd></span>
+                ))}
+              </dl>
+            </aside>
+          </div>
         </div>
       </div>
 
-      {related.length > 0 && (
-        <div style={{ position: "relative", padding: "0 0 112px" }}>
+      <div className="wrap" style={{ padding: "clamp(20px,4vw,40px) var(--margin) 0" }}>
+        {/* At a glance and commission */}
+        <div style={{ display: "flex", gap: "clamp(32px,5vw,70px)", flexWrap: "wrap" }}>
+          <section style={{ flex: "1 1 440px", minWidth: 0 }}>
+            {wide("At a glance")}
+            <p style={bodyP}>{glance(p)}</p>
+          </section>
+          {!p.no_public_program && (
+            <section style={{ flex: "1 1 440px", minWidth: 0 }}>
+              {wide("Commission and payouts")}
+              <p style={bodyP}>
+                {rate ? `${co} states its commission as: ${rate}. ` : models.length ? `${co} pays partners through ${models.join(", ").toLowerCase()} and does not publish exact rates. ` : `${co} does not publish commission rates on its program page. `}
+                {read && !rate ? "" : ""}Check the official page for current terms.
+              </p>
+              {payRows.length > 0 && (
+                <div className="card cut" style={{ marginTop: 22, ["--c" as string]: "24px" }}>
+                  <dl style={{ margin: 0 }} className="facts-in">
+                    {payRows.map(([k, v], i) => (
+                      <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 20, padding: "11px 0", borderTop: i ? "2px solid #ECECEE" : 0, fontSize: 17 }}><span style={{ color: "#6A6B71" }}>{k}</span><span style={{ textAlign: "right" }}>{v}</span></div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+            </section>
+          )}
+        </div>
+      </div>
+
+      {/* Tiers: the staircase */}
+      {tiers.length >= 2 && (
+        <section style={{ marginTop: "clamp(60px,8vw,90px)" }}>
           <div className="wrap">
-            <h2 style={{ fontWeight: 400, fontSize: 34, letterSpacing: 0, color: "#ECECEE" }}>More {p.product_category} programs</h2>
-            <div style={{ marginTop: 20, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 14 }}>
-              {related.map((r) => (
-                <Link key={r.id} href={`/directory/${r.slug}`} className="card cut" style={{ display: "block" }}>
-                  <Tile type={r.primary_type} size={64} domain={r.domain} />
-                  <div style={{ marginTop: 14, fontFamily: "'Michroma',sans-serif", fontWeight: 400, fontSize: 21, letterSpacing: 0 }}>{r.company}</div>
-                  <div style={{ marginTop: 6, fontSize: 15, color: "#3A3B40", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{r.description}</div>
-                </Link>
+            {wide("Partner tiers")}
+            <p style={{ ...bodyP, maxWidth: 760 }}>{co} has {tiers.length} partner tiers. Partners move up as they meet the requirements on the official page.</p>
+          </div>
+          <div style={{ marginTop: 36 }}>
+            {tiers.slice(0, 6).map(([name, note], i) => {
+              const [bg, tx, ind] = STAIR[i];
+              return (
+                <div key={name + i} className="stair" style={{ background: bg, color: tx, marginLeft: `${ind}%` }}>
+                  <span style={{ fontSize: 15, fontWeight: 400, width: 28 }}>{String(i + 1).padStart(2, "0")}</span>
+                  <span className="stairname" style={{ flex: 1, fontFamily: "'Michroma',sans-serif", fontSize: 26, WebkitTextStroke: "1.2px currentColor" }}>{name}</span>
+                  {note && <span className="staircnt" style={{ fontSize: 16, fontWeight: 400, textAlign: "right" }}>{note}</span>}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* What partners get: the big block */}
+      {benefits.length > 0 && (
+        <section className="wrap" style={{ marginTop: "clamp(60px,8vw,90px)" }}>
+          <div className="cut" style={{ background: "#ECECEE", color: "#0A0A0B", padding: "clamp(28px,5vw,56px)", ["--c" as string]: "44px" }}>
+            <h2 style={{ fontSize: "clamp(26px,3vw,40px)", fontWeight: 400, letterSpacing: 0 }}>What partners get</h2>
+            <p style={{ margin: "14px 0 0", fontSize: 19, color: "#4A4B51", maxWidth: 700 }}>The benefits {co} lists for its partners.</p>
+            <div style={{ marginTop: 36, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))", gap: "30px 48px" }}>
+              {benefits.map((b, i) => (
+                <div key={b + i} style={{ display: "flex", gap: 20, alignItems: "flex-start" }}>
+                  <span className="ig-num">{i + 1}</span>
+                  <span style={b.length > 70 ? { fontSize: 19, lineHeight: 1.45, fontWeight: 400, paddingTop: 8 } : { fontFamily: "'Michroma',sans-serif", fontSize: 19, lineHeight: 1.35, WebkitTextStroke: ".6px currentColor", paddingTop: 6 }}>{b}</span>
+                </div>
               ))}
             </div>
           </div>
+        </section>
+      )}
+
+      {/* How it works and who can join */}
+      {(steps.length > 0 || who || accepting || regions.length > 0 || p.requirements) && (
+        <div className="wrap" style={{ marginTop: "clamp(60px,8vw,90px)", display: "flex", gap: "clamp(32px,5vw,70px)", flexWrap: "wrap" }}>
+          {steps.length > 0 && (
+            <section style={{ flex: "1 1 440px", minWidth: 0 }}>
+              {wide("How it works")}
+              <div style={{ marginTop: 28, display: "flex", flexDirection: "column", gap: 20 }}>
+                {steps.map((st, i) => (
+                  <div key={i} style={{ display: "flex", gap: 18, alignItems: "center" }}>
+                    <span className="ig-num">{i + 1}</span>
+                    <span style={{ fontSize: 19, lineHeight: 1.45, fontWeight: 400 }}>{st}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+          {(who || accepting || regions.length > 0 || p.requirements) && (
+            <section style={{ flex: "1 1 440px", minWidth: 0 }}>
+              {wide("Who can join")}
+              <p style={bodyP}>
+                {who ? `Open to ${who.toLowerCase()}. ` : `Built for ${p.program_types.join(", ").toLowerCase()} partners. `}
+                {regions.length > 0 ? `Accepted regions: ${regions.join(", ")}. ` : p.region === "Global" ? "" : `Region: ${p.region}. `}
+                {accepting ? `New partners: ${accepting.toLowerCase()}.` : ""}
+              </p>
+              {p.requirements && (
+                <div className="callout" style={{ marginTop: 22, marginBottom: 0 }}>
+                  <span className="callout-label">Requirements</span>
+                  <p>{p.requirements}</p>
+                </div>
+              )}
+            </section>
+          )}
         </div>
       )}
-      <div style={{ padding: "clamp(36px,9vw,90px) 0 clamp(36px,9vw,100px)" }}>
-        <div className="wrap" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 32, flexWrap: "wrap" }}>
-          <div>
-            <h2 style={{ fontWeight: 400, fontSize: 40, letterSpacing: 0, lineHeight: 1.05 }}>Is this your program? <span style={{ color: "#A8FF5C" }}>Correct it for free</span></h2>
-            <p style={{ margin: "16px 0 0", fontSize: 20, color: "#B9BABD" }}>Fix your terms and keep them current</p>
+
+      {/* About, only when it says something new */}
+      {(aboutIsNew(p) || p.no_public_program) && (
+        <section className="wrap" style={{ marginTop: "clamp(60px,8vw,90px)" }}>
+          {wide(p.no_public_program ? `How to partner with ${co}` : `About ${co}`)}
+          <p style={{ ...bodyP, maxWidth: 760 }}>{p.no_public_program ? `${co} does not publish partner program terms such as tiers or commission. Agencies, consultancies and service firms usually agree the terms with each partner, so the way to learn more is to get in touch through the official page.` : companyDescription(p)}</p>
+        </section>
+      )}
+
+      {/* How it compares */}
+      {showCompare && (
+        <section className="wrap" style={{ marginTop: "clamp(60px,8vw,90px)" }}>
+          {wide(`How it compares in ${p.product_category}`)}
+          <p style={{ ...bodyP, maxWidth: 760 }}>Counts come from the Partner2B directory. Terms counts cover programs whose official page we have read.</p>
+          <div style={{ marginTop: 34, display: "flex", gap: "clamp(28px,4vw,60px)", flexWrap: "wrap", alignItems: "flex-start" }}>
+            <div style={{ flex: "1 1 440px", maxWidth: 620, display: "flex", flexDirection: "column", gap: 16 }}>
+              {statCards.map((s, i) => (
+                <div key={s.l} className="cut stat" style={{ background: s.bg, color: s.fg, marginLeft: i * 40, whiteSpace: "normal", alignItems: "center" }}>
+                  <span className="statn">{s.n}</span>
+                  <span className="statl">{s.l}</span>
+                </div>
+              ))}
+            </div>
+            <div className="facts cut" style={{ flex: "1 1 380px", minWidth: 0 }}>
+              <h3 style={{ fontSize: 20, letterSpacing: 0 }}>Where {co} sits</h3>
+              <dl style={{ margin: 0 }}>
+                {sits.map(([k, v]) => (<span key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></span>))}
+              </dl>
+            </div>
           </div>
-          <Link href={`/claim?listing=${p.slug}`} className="btn btn-p">Update this listing</Link>
+        </section>
+      )}
+
+      {/* Similar programs */}
+      {similar.length > 0 && (
+        <section className="wrap" style={{ marginTop: "clamp(60px,8vw,90px)" }}>
+          {wide(`Similar programs in ${p.product_category}`)}
+          <div style={{ marginTop: 30, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: 16 }}>
+            {similar.map((r) => {
+              const rt = r.commission_models.filter((m) => m !== "Not published").join(", ");
+              return (
+                <Link key={r.id} href={`/directory/${r.slug}`} className="card cut" style={{ display: "block" }}>
+                  <Tile type={r.primary_type} size={56} domain={r.domain} />
+                  <div style={{ marginTop: 14, fontFamily: "'Michroma',sans-serif", fontSize: 20, letterSpacing: 0 }}>{r.company}</div>
+                  <div className="desc" style={{ minHeight: 48 }}>{r.description}</div>
+                  <div style={{ marginTop: 14, fontSize: 15, color: "#4A4B51", borderTop: "2px solid #ECECEE", paddingTop: 12, display: "flex", justifyContent: "space-between", gap: 12 }}>
+                    <span>Commission</span><span style={{ textAlign: "right", color: "#0A0A0B" }}>{rt || "Not published"}</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* FAQ */}
+      <section className="wrap" style={{ marginTop: "clamp(60px,8vw,90px)" }}>
+        {wide("Questions and answers")}
+        <div style={{ marginTop: 30, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,440px),1fr))", gap: "10px clamp(32px,5vw,70px)" }}>
+          {faqs.map((x) => (
+            <div key={x.q} style={{ padding: "20px 0", borderTop: "1px solid rgba(236,236,238,.25)" }}>
+              <h3 style={{ fontSize: 18, lineHeight: 1.4, WebkitTextStroke: ".5px currentColor" }}>{x.q}</h3>
+              <p style={{ margin: "10px 0 0", fontSize: 18, lineHeight: 1.6, fontWeight: 400, color: "#ECECEE" }}>{x.a}</p>
+            </div>
+          ))}
         </div>
-      </div>
+        {hub && <p style={{ marginTop: 24, fontSize: 18 }}>Compare with other programs: <Link href={`/partner-programs/${hub.slug}`} style={{ textDecoration: "underline" }}>{p.product_category} partner programs</Link></p>}
+      </section>
+
+      {/* Claim and sources */}
+      <section className="wrap" style={{ marginTop: "clamp(60px,8vw,90px)", paddingBottom: "clamp(50px,8vw,100px)", display: "flex", gap: "clamp(28px,4vw,60px)", flexWrap: "wrap", alignItems: "center" }}>
+        <div className="bldbox cut" style={{ flex: "1.3 1 520px", minWidth: 0, ["--c" as string]: "44px", flexWrap: "nowrap" }}>
+          <div className="bldtext">
+            <h2 style={{ fontSize: "clamp(22px,2.4vw,32px)", marginTop: 0 }}>Is this your program?</h2>
+            <p>Claim the listing for free to add your own rates, tiers and onboarding steps.</p>
+            <Link href={`/claim?listing=${p.slug}`} className="btn btn-s" style={{ marginTop: 24 }}>Claim this listing</Link>
+          </div>
+          <div aria-hidden="true" className="plnexttoby" style={{ alignSelf: "flex-end", margin: "0 0 clamp(-64px,-4vw,-28px)", flex: "0 0 auto" }}><Toby height={170} rows={28} glasses animate={false} /></div>
+        </div>
+        <div style={{ flex: "1 1 360px", minWidth: 0 }}>
+          {wide("Sources and freshness")}
+          <p style={bodyP}>
+            {p.company_updated_at ? `Terms provided by ${co} and updated ${monthYear(p.company_updated_at)}. ` : "Compiled from public sources. "}
+            {checked ? `We last checked the official page in ${checked}. ` : ""}
+            Spotted a change? <Link href={`/claim?listing=${p.slug}`} style={{ textDecoration: "underline" }}>Report a correction</Link> and we update the page.
+          </p>
+          <a href={p.program_url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 14, textDecoration: "underline", fontSize: 17 }}>Official page</a>
+        </div>
+      </section>
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "Organization",
-            name: p.company,
-            ...(p.domain ? { url: `https://${p.domain}` } : {}),
-            description: companyDescription(p),
+            "@graph": [
+              { "@type": "Organization", name: co, ...(p.domain ? { url: `https://${p.domain}` } : {}), description: p.description || companyDescription(p) },
+              { "@type": "BreadcrumbList", itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Directory", item: "https://partner2b.com/directory" },
+                ...(hub ? [{ "@type": "ListItem", position: 2, name: p.product_category, item: `https://partner2b.com/partner-programs/${hub.slug}` }] : []),
+                { "@type": "ListItem", position: hub ? 3 : 2, name: co },
+              ] },
+              { "@type": "FAQPage", mainEntity: faqs.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) },
+            ],
           }).replace(/</g, "\\u003c"),
         }}
       />

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getPrograms } from "@/lib/programs";
+import { getPrograms, thinSlugs } from "@/lib/programs";
 import { getArticles, getArticleDates } from "@/lib/articles";
 import { AI_CATEGORIES } from "@/lib/ai";
 import { TERMS } from "@/lib/glossary";
@@ -7,6 +7,7 @@ import { HUBS } from "@/lib/hubs";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const all = await getPrograms();
+  const thin = await thinSlugs();
   const posts = await getArticles();
   const mods = await getArticleDates();
   return [
@@ -31,6 +32,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: "https://partner2b.com/privacy" },
     { url: "https://partner2b.com/terms" },
     ...posts.map((a) => ({ url: `https://partner2b.com/post/${a.slug}`, lastModified: mods[a.slug] ?? a.published_at })),
-    ...all.map((p) => ({ url: `https://partner2b.com/directory/${p.slug}` })),
+    ...all.filter((p) => !thin.has(p.slug)).map((p) => ({ url: `https://partner2b.com/directory/${p.slug}` })),
   ];
 }
