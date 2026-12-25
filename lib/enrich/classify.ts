@@ -24,6 +24,23 @@ export async function classifyProgress() {
   return { total, todo, done: total - todo };
 }
 
+// Checks one link before a listing goes live. Returns the link to publish with, or null when the page is not a real program page.
+export async function checkProgramLink(company: string, url: string): Promise<{ ok: boolean; url: string; verdict: string; reason: string }> {
+  try {
+    if (!(await allowedByRobots(url))) return { ok: false, url, verdict: "unreadable", reason: "Blocked by robots.txt" };
+    const page = await safeGet(url);
+    if (!page.ok) return { ok: false, url, verdict: "unreadable", reason: page.status === 404 || page.status === 410 ? "Link is dead" : "Page could not be read" };
+    const ex = extract(page.html, page.url, 6000);
+    const links = ex.links.filter((l) => hostOf(l.href) === hostOf(page.url));
+    const linkSet = new Set(links.map((l) => l.href));
+    const a = await askJson<Ans>(SYS, `COMPANY: ${company}\nURL: ${page.url}\nTITLE: ${ex.title}\nPAGE TEXT:\n${ex.text}\n\nLINKS (text | url):\n${links.map((l) => `${l.text} | ${l.href}`).join("\n").slice(0, 8000)}`);
+    if (!a || !VERDICTS.includes(String(a.verdict))) return { ok: false, url, verdict: "unreadable", reason: "Could not be sorted" };
+    if (a.verdict === "program") return { ok: true, url, verdict: "program", reason: clean(a.reason, 100) };
+    const better = a.better_url && linkSet.has(String(a.better_url)) ? String(a.better_url) : "";
+    return { ok: false, url: better || url, verdict: String(a.verdict), reason: clean(a.reason, 100) };
+  } catch { return { ok: false, url, verdict: "unreadable", reason: "Check failed" }; }
+}
+
 async function one(row: Row) {
   let out: Record<string, unknown> = { verdict: "unreadable", reason: "Page could not be read" };
   try {

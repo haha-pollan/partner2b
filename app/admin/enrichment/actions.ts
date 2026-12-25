@@ -6,7 +6,7 @@ import { hostOf, skipHost } from "@/lib/enrich/fetch";
 import { fetchAll, findSources, runEnrichment } from "@/lib/enrich/run";
 import { fillTerms } from "@/lib/enrich/terms";
 import { fillDeep } from "@/lib/enrich/deep";
-import { classifyLinks } from "@/lib/enrich/classify";
+import { checkProgramLink, classifyLinks } from "@/lib/enrich/classify";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { slugify } from "@/lib/admin/programs";
 import { AI_CATEGORIES } from "@/lib/ai";
@@ -31,7 +31,7 @@ function directoryTypes(c: Approved): string[] {
 }
 
 // An approved company with a partner program page is added to the directory and published straight away.
-async function draftForDirectory(c: Approved): Promise<"drafted" | "exists" | "skipped"> {
+async function draftForDirectory(c: Approved): Promise<"drafted" | "held" | "exists" | "skipped"> {
   if (c.has_program !== true || !c.program_url || c.program_id || !/^https?:\/\//i.test(c.program_url)) return "skipped";
   let dom = "";
   try { dom = new URL(c.program_url).host.replace(/^www\./, ""); } catch { return "skipped"; }
@@ -46,14 +46,26 @@ async function draftForDirectory(c: Approved): Promise<"drafted" | "exists" | "s
   const next = ((mx.ok ? (await mx.json())[0]?.id : 0) || 0) + 1;
   const clean = (t: string | null) => (t ?? "").replace(/[–—]/g, ",").replace(/!/g, ".").trim() || null;
   const types = directoryTypes(c);
+  // A listing goes live only when its link is a real page where outside companies can join. A better link on the same site is used if the page points to one.
+  let link = await checkProgramLink(c.name, c.program_url);
+  if (!link.ok && link.url !== c.program_url) { const second = await checkProgramLink(c.name, link.url); if (second.ok) link = second; }
+  const live = link.ok;
   const ins = await db("programs", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({
     id: next, slug, company: c.name, product_category: category, program_types: types, primary_type: types[0], commission_models: ["Not published"], feature_tags: [],
-    region: "Global", program_url: c.program_url, domain: dom, description: clean(c.description), company_description: clean(c.description), tiers: [], benefits: [], how_it_works: [],
-    verification_status: "not_verified", published: true,
+    region: "Global", program_url: live ? link.url : c.program_url, domain: dom, description: clean(c.description), company_description: clean(c.description), tiers: [], benefits: [], how_it_works: [],
+    verification_status: "not_verified", published: live, enrich_proposal: { classify: { verdict: link.verdict, reason: link.reason } },
   }) });
   if (!ins.ok) return "skipped";
   await db(`companies?id=eq.${c.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ program_id: next }) });
-  return "drafted";
+  return live ? "drafted" : "held";
+}
+
+// Checks several companies at once (six at a time) so a big approval does not time out.
+async function draftMany(list: Approved[]) {
+  const out: Awaited<ReturnType<typeof draftForDirectory>>[] = [];
+  const q = [...list];
+  await Promise.all(Array.from({ length: 6 }, async () => { for (let c = q.shift(); c; c = q.shift()) out.push(await draftForDirectory(c)); }));
+  return out;
 }
 
 async function applyReview(verb: string, ids: number[], f: FormData) {
@@ -68,9 +80,9 @@ async function applyReview(verb: string, ids: number[], f: FormData) {
   if (!done.length) return go({ ...back, msg: "Nothing was changed, the company was not found" });
   await logAction(staff, `companies_${status}`, String(done.length), done.slice(0, 20).map((c) => c.id).join(","));
   const word = status === "approved" ? "Approved" : "Rejected";
-  let drafted = 0;
-  if (status === "approved") for (const c of done) if ((await draftForDirectory(c)) === "drafted") drafted++;
-  const tail = drafted ? ` ${drafted} listing${drafted === 1 ? "" : "s"} published in the directory.` : "";
+  let drafted = 0, held = 0;
+  if (status === "approved") for (const v of await draftMany(done)) { if (v === "drafted") drafted++; else if (v === "held") held++; }
+  const tail = (drafted ? ` ${drafted} listing${drafted === 1 ? "" : "s"} published in the directory.` : "") + (held ? ` ${held} held back as unpublished because the link is not a real program page.` : "");
   return go({ ...back, msg: (done.length === 1 ? `${word}: ${done[0].name}.` : `${word} ${done.length} companies.`) + tail });
 }
 
@@ -84,9 +96,11 @@ export async function approveConfident() {
   if (!r.ok) return go({ tab: "review", msg: `Could not save, nothing was changed (error ${r.status})` });
   const done: Approved[] = await r.json();
   let drafted = 0;
-  for (const c of done) if ((await draftForDirectory(c)) === "drafted") drafted++;
+  const verdicts = await draftMany(done);
+  drafted = verdicts.filter((v) => v === "drafted").length;
+  const held = verdicts.filter((v) => v === "held").length;
   await logAction(staff, "companies_approve_confident", String(done.length));
-  go({ tab: "review", msg: `${done.length} approved (confidence 80 or more).${drafted ? ` ${drafted} listings published in the directory.` : ""}` });
+  go({ tab: "review", msg: `${done.length} approved (confidence 80 or more).${drafted ? ` ${drafted} listings published in the directory.` : ""}${held ? ` ${held} held back as unpublished because the link is not a real program page.` : ""}` });
 }
 
 export async function addSource(f: FormData) {
