@@ -32,12 +32,13 @@ async function DeepCard({ isSuper }: { isSuper: boolean }) {
       <h2>Deep read</h2>
       <p className="adm-sub">A second reading of each program&apos;s pages: tracking window, payout minimum and timing, tier requirements, joining steps, certification and named partners. Only values backed by a quote on the page are kept.</p>
       <div style={{ display: "flex", gap: 28, flexWrap: "wrap", margin: "8px 0 14px" }}>
-        {[["Programs to read", d.total], ["Left to read", d.todo], ["With new facts", d.ok]].map(([l, n]) => (
+        {[["Programs to read", d.total], ["Left to read", d.todo], ["With new facts", d.ok], ...d.left.filter((x) => x.group !== "ok").map((x) => [`Left: ${x.label}`, x.left])].map(([l, n]) => (
           <div key={String(l)}><div className="adm-stat">{n}</div><div className="adm-sub">{l}</div></div>
         ))}
       </div>
       {isSuper ? (
         <form action={runDeep} style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <select name="group" aria-label="Which programs">{d.left.map((x) => <option key={x.group} value={x.group}>{x.label} ({x.left} left)</option>)}</select>
           <input name="limit" type="number" min={1} max={2000} defaultValue={50} style={{ width: 90 }} aria-label="How many programs" />
           <Submit label="Read the next programs" busy="Reading, about four minutes" cls="btn-p" />
         </form>
