@@ -18,10 +18,18 @@ Return JSON: {"verdict":"program|hub_only|integrations|not_program","reason":"un
 - better_url: only if this page is not a program but a link in LINKS clearly leads to the company's real join page (for example "Become a partner", "Affiliate program"). Otherwise empty.
 No dashes, no exclamation marks.`;
 
+// "doubtful": the first read judged the link not a program page. "thin": the listing passed the first read but has no tiers, benefits,
+// steps or commission, which usually means the link is a reseller finder, a customer page or a hub and not a real program page.
+const GROUPS: Record<string, string> = {
+  doubtful: "terms_status=eq.not_program",
+  thin: "terms_status=in.(ok,no_terms)&company_updated_at=is.null&and=(or(tiers.is.null,tiers.eq.{}),or(benefits.is.null,benefits.eq.{}),or(how_it_works.is.null,how_it_works.eq.{}),terms->commission.is.null)",
+};
+const base = "published=eq.true&no_public_program=not.is.true&program_url=not.is.null";
+
 export async function classifyProgress() {
-  const c = async (q: string) => { const r = await db(`programs?select=id&limit=1&published=eq.true&no_public_program=not.is.true&terms_status=eq.not_program&${q}`, { headers: { Prefer: "count=exact" } }); return r.ok ? Number((r.headers.get("content-range") || "").split("/")[1]) || 0 : 0; };
-  const [total, todo] = await Promise.all([c("id=gt.0"), c("enrich_proposal->classify=is.null")]);
-  return { total, todo, done: total - todo };
+  const c = async (q: string) => { const r = await db(`programs?select=id&limit=1&${base}&${q}`, { headers: { Prefer: "count=exact" } }); return r.ok ? Number((r.headers.get("content-range") || "").split("/")[1]) || 0 : 0; };
+  const [doubtful, doubtfulLeft, thin, thinLeft] = await Promise.all([c(GROUPS.doubtful), c(`${GROUPS.doubtful}&enrich_proposal->classify=is.null`), c(GROUPS.thin), c(`${GROUPS.thin}&enrich_proposal->classify=is.null`)]);
+  return { total: doubtful + thin, todo: doubtfulLeft + thinLeft, done: doubtful + thin - doubtfulLeft - thinLeft, doubtfulLeft, thin, thinLeft };
 }
 
 // Checks one link before a listing goes live. Returns the link to publish with, or null when the page is not a real program page.
@@ -61,10 +69,10 @@ async function one(row: Row) {
   await db(`programs?id=eq.${row.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ enrich_proposal: { ...(row.enrich_proposal ?? {}), classify: out } }) });
 }
 
-export async function classifyLinks(maxMs: number, limit = 100000): Promise<{ checked: number }> {
+export async function classifyLinks(maxMs: number, limit = 100000, group = "thin"): Promise<{ checked: number }> {
   const t0 = Date.now(); let checked = 0;
   while (Date.now() - t0 < maxMs - 40_000 && checked < limit) {
-    const r = await db(`programs?select=id,company,program_url,enrich_proposal&published=eq.true&no_public_program=not.is.true&terms_status=eq.not_program&enrich_proposal->classify=is.null&order=id.asc&limit=${Math.min(18, limit - checked)}`);
+    const r = await db(`programs?select=id,company,program_url,enrich_proposal&${base}&${GROUPS[group] ?? GROUPS.thin}&enrich_proposal->classify=is.null&order=id.asc&limit=${Math.min(18, limit - checked)}`);
     const rows: Row[] = r.ok ? await r.json() : [];
     if (!rows.length) break;
     const q = [...rows];

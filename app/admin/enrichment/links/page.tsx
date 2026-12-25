@@ -8,7 +8,7 @@ const LABEL: Record<string, string> = { program: "Real program, wrongly rejected
 
 export default async function Links() {
   await requireStaff();
-  const r = await db("programs?select=id,company,program_url,product_category,enrich_proposal&published=eq.true&no_public_program=not.is.true&terms_status=eq.not_program&enrich_proposal->classify=not.is.null&order=company.asc&limit=1000");
+  const r = await db("programs?select=id,company,program_url,product_category,enrich_proposal&published=eq.true&no_public_program=not.is.true&enrich_proposal->classify=not.is.null&order=company.asc&limit=1000");
   const rows: R[] = r.ok ? await r.json() : [];
   const by: Record<string, R[]> = {};
   for (const x of rows) (by[x.enrich_proposal?.classify?.verdict ?? "unreadable"] ??= []).push(x);
