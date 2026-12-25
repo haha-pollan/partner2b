@@ -5,6 +5,7 @@ import { normaliseUrl } from "@/lib/builder2/intake";
 import { hostOf, skipHost } from "@/lib/enrich/fetch";
 import { fetchAll, findSources, runEnrichment } from "@/lib/enrich/run";
 import { fillTerms } from "@/lib/enrich/terms";
+import { fillDeep } from "@/lib/enrich/deep";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { slugify } from "@/lib/admin/programs";
 import { AI_CATEGORIES } from "@/lib/ai";
@@ -216,4 +217,14 @@ export async function showTerms(f: FormData) {
   const r = await db(`programs?terms_status=eq.ok&terms_public=eq.${on ? "false" : "true"}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ terms_public: on }) });
   await logAction(staff, on ? "terms_show" : "terms_hide", undefined, r.ok ? "ok" : "failed");
   go({ msg: r.ok ? (on ? "Terms are now shown on listings. Press Publish changes now to refresh the site." : "Terms are hidden from listings. Press Publish changes now to refresh the site.") : "Could not save" });
+}
+
+export async function runDeep(f: FormData) {
+  const staff = await requireSuper();
+  const limit = Math.max(1, Math.min(2000, Number(f.get("limit")) || 50));
+  let note = "";
+  try { const r = await fillDeep(250_000, limit); note = `Read the pages of ${r.checked} programs a second time`; }
+  catch (e) { note = e instanceof Error && e.message === "not_configured" ? "OpenAI key missing" : `Stopped: ${e instanceof Error ? e.message : "error"}`; }
+  await logAction(staff, "deep_run", undefined, note);
+  go({ msg: note });
 }
