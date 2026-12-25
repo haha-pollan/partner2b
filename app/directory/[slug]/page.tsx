@@ -86,7 +86,14 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
   const steps = p.how_it_works?.length ? p.how_it_works : Array.isArray(dp.steps) && dp.steps.length >= 3 ? dp.steps : [];
   // Tier requirements: only text that states something measurable, never a description of the tier.
   const REQ = /\d|certif|revenue|volume|pipeline|deals?|customers?|agreement|vetting|training|accredit|specializ|quota|referr(?:al|ed)s?\b/i;
-  const reqOf = (name: string) => (dp.tier_details ?? []).find((x) => x.name.toLowerCase() === name.toLowerCase() && REQ.test(x.requirement) && x.requirement.length <= 110)?.requirement ?? "";
+  // Tier names are matched loosely: "Premier" matches "Premier Partner", "Tier 2 Gold" matches "Gold".
+  const tkey = (n: string) => n.toLowerCase().replace(/\b(partners?|program|tier|level|members?)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const reqOf = (name: string) => {
+    const k = tkey(name);
+    if (!k) return "";
+    const hit = (dp.tier_details ?? []).find((x) => { const d = tkey(x.name); return d && (d === k || d.split(" ").includes(k) || k.split(" ").includes(d)) && REQ.test(x.requirement) && x.requirement.length <= 110; });
+    return hit?.requirement ?? "";
+  };
   // Partners named on the program page: real company names only, not partner types.
   const TYPEWORD = /^(technology|consult\w*|system integrators?|resellers?|value.?added resellers?|agenc\w+|isvs?|msps?|channel|referral|advisory|services?|strategic|alliances?|partners?|integrators?|distributors?|oems?|marketplaces?|solutions?)\b/i;
   const partnerNames = [...new Set((dp.partners ?? []).filter((n) => !co.toLowerCase().startsWith(n.toLowerCase()) && n.length >= 2 && n.length <= 40 && n.split(" ").length <= 5 && !TYPEWORD.test(n) && !/\b(technology|channel|services|consulting|strategic|alliance|partners?)$/i.test(n)))];
