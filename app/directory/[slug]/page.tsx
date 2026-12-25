@@ -89,7 +89,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
   const reqOf = (name: string) => (dp.tier_details ?? []).find((x) => x.name.toLowerCase() === name.toLowerCase() && REQ.test(x.requirement) && x.requirement.length <= 110)?.requirement ?? "";
   // Partners named on the program page: real company names only, not partner types.
   const TYPEWORD = /^(technology|consult\w*|system integrators?|resellers?|value.?added resellers?|agenc\w+|isvs?|msps?|channel|referral|advisory|services?|strategic|alliances?|partners?|integrators?|distributors?|oems?|marketplaces?|solutions?)\b/i;
-  const partnerNames = [...new Set((dp.partners ?? []).filter((n) => n.length >= 2 && n.length <= 40 && n.split(" ").length <= 5 && !TYPEWORD.test(n) && !/\b(technology|channel|services|consulting|strategic|alliance|partners?)$/i.test(n)))];
+  const partnerNames = [...new Set((dp.partners ?? []).filter((n) => !co.toLowerCase().startsWith(n.toLowerCase()) && n.length >= 2 && n.length <= 40 && n.split(" ").length <= 5 && !TYPEWORD.test(n) && !/\b(technology|channel|services|consulting|strategic|alliance|partners?)$/i.test(n)))];
   const who = t && Array.isArray(t.who) && t.who.length ? (t.who as string[]).join(", ") : "";
   const regions = t && Array.isArray(t.regions) ? (t.regions as string[]).filter((r) => r !== "Global") : [];
   const accepting = t && typeof t.accepting === "string" ? t.accepting : "";
