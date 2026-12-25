@@ -4,7 +4,7 @@ import { getEntry } from "@/lib/entry";
 import { track } from "@/lib/track";
 import Link from "next/link";
 import { sendSubmission, type FormState } from "@/app/actions";
-import { TYPES, CATEGORIES, ISSUES, type Kind } from "@/lib/formsConfig";
+import { TYPES, CATEGORIES, ISSUES, FOUND_US, GOALS, type Kind } from "@/lib/formsConfig";
 
 type Opt = { slug: string; label: string };
 const init: FormState = { ok: false };
@@ -87,6 +87,16 @@ export function SubmissionForm({ kind, listings, defaultListing }: { kind: Kind;
           <Lbl t="Your email" req />
           <input name="email" type="email" required maxLength={320} placeholder="name@company.com" style={inputS} />
           <Hint t="Only used if we need to check a detail" />
+          <Lbl t="How did you find us?" />
+          <select name="found_us" defaultValue="" style={inputS}>
+            <option value="">Choose one</option>
+            {FOUND_US.map((c) => (<option key={c} value={c}>{c}</option>))}
+          </select>
+          <Lbl t="What do you hope to get from listing?" />
+          <select name="goal" defaultValue="" style={inputS}>
+            <option value="">Choose one</option>
+            {GOALS.map((c) => (<option key={c} value={c}>{c}</option>))}
+          </select>
         </>
       )}
 
