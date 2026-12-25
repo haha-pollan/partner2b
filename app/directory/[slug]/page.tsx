@@ -111,6 +111,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
   if (!p.no_public_program) {
     facts.push(["Commission", rate || (models.length ? `${models.join(", ")}, rate not published` : noRate), !rate]);
   }
+  if (!p.no_public_program && p.program_types.length) facts.push(["Program type", p.program_types.join(", "), false]);
   facts.push([p.no_public_program ? "Partner type" : "Who can join", who || p.program_types.join(", "), false]);
   if (accepting) facts.push(["New partners", accepting, false]);
   if (tiers.length) facts.push(["Tiers", `${tiers.length} tier${tiers.length > 1 ? "s" : ""}`, false]);
