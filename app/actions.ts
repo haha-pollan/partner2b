@@ -2,7 +2,7 @@
 import { URL, KEY } from "@/lib/programs";
 import { headers } from "next/headers";
 import { agentFromUA, channelOf } from "@/lib/channel";
-import { TYPES, CATEGORIES, ISSUES, type Kind } from "@/lib/formsConfig";
+import { TYPES, CATEGORIES, ISSUES, FOUND_US, GOALS, type Kind } from "@/lib/formsConfig";
 
 export type FormState = { ok: boolean; error?: string };
 
@@ -17,6 +17,7 @@ export async function sendSubmission(_prev: FormState, f: FormData): Promise<For
   if (!["submit", "claim"].includes(kind)) return { ok: false, error: "Something went wrong. Please try again." };
 
   const row: Record<string, unknown> = { kind };
+  let extra: Record<string, unknown> = {};
   const first = s(f, "first_name").slice(0, 100), last = s(f, "last_name").slice(0, 100);
   const fullName = [first, last].filter(Boolean).join(" ");
   if (first || last) Object.assign(row, { first_name: first || null, last_name: last || null, name: fullName });
@@ -30,6 +31,9 @@ export async function sendSubmission(_prev: FormState, f: FormData): Promise<For
     if (!need(!!company && isUrl(url) && CATEGORIES.includes(cat) && !!first && !!last && isEmail(email) && f.get("confirmed") === "on"))
       return { ok: false, error: "Please fill in the required fields, including your first and last name, with a valid link and email, and tick the confirmation." };
     Object.assign(row, { company, program_url: url, product_category: cat, program_types: types, details, company_description: s(f, "company_description"), email, confirmed: true });
+    // Optional answers. Saved with the tracking fields so a missing column never blocks a submission.
+    const foundUs = s(f, "found_us"), goal = s(f, "goal");
+    extra = { found_us: FOUND_US.includes(foundUs) ? foundUs : null, goal: GOALS.includes(goal) ? goal : null };
   } else if (kind === "claim") {
     const listing = s(f, "listing");
     if (!need(!!listing && !!first && !!last && isEmail(email) && f.get("confirmed") === "on"))
@@ -55,7 +59,7 @@ export async function sendSubmission(_prev: FormState, f: FormData): Promise<For
       body: JSON.stringify(body),
       cache: "no-store",
     });
-    let res = await send({ ...row, ...tracking });
+    let res = await send({ ...row, ...tracking, ...extra });
     // If the tracking columns are ever missing, still save the submission itself
     if (!res.ok) res = await send(row);
     if (!res.ok) return { ok: false, error: "We could not save this. Please try again in a moment." };

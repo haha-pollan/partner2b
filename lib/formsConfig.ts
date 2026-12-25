@@ -14,4 +14,6 @@ export const ISSUES = [
   "The link is broken or wrong", "The terms are out of date", "The category or type is wrong",
   "The program no longer exists", "Something else",
 ];
+export const FOUND_US = ["Google or other search", "An AI tool such as ChatGPT or Claude", "LinkedIn", "Someone recommended it", "Another directory or list", "Other"];
+export const GOALS = ["Find more partners", "Get more visibility and leads", "See how our program compares", "Just to be listed", "Other"];
 export type Kind = "submit" | "claim";
