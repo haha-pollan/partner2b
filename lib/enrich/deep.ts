@@ -55,11 +55,13 @@ async function readPages(url: string): Promise<{ text: string; status: string }>
   return { text, status: ex.text.length < 300 ? "unreadable" : "ok" };
 }
 
+export const DEEP_GROUPS: Record<string, string> = { ok: "terms found", no_terms: "page read, no terms", not_program: "judged not a program page", unreadable: "page unreadable" };
+
 export async function deepProgress() {
   const c = async (q: string) => { const r = await db(`programs?select=id&limit=1&${q}`, { headers: { Prefer: "count=exact" } }); return r.ok ? Number((r.headers.get("content-range") || "").split("/")[1]) || 0 : 0; };
-  const base = "published=eq.true&no_public_program=not.is.true&program_url=not.is.null&terms_status=eq.ok";
-  const [total, todo, ok] = await Promise.all([c(base), c(`${base}&deep_checked_at=is.null`), c(`${base}&deep_status=eq.ok`)]);
-  return { total, todo, ok };
+  const base = "published=eq.true&no_public_program=not.is.true&program_url=not.is.null";
+  const [total, todo, ok, ...left] = await Promise.all([c(`${base}&terms_status=eq.ok`), c(`${base}&terms_status=eq.ok&deep_checked_at=is.null`), c(`${base}&deep_status=eq.ok`), ...Object.keys(DEEP_GROUPS).map((g) => c(`${base}&terms_status=eq.${g}&deep_checked_at=is.null`))]);
+  return { total, todo, ok, left: Object.keys(DEEP_GROUPS).map((g, i) => ({ group: g, label: DEEP_GROUPS[g], left: left[i] })) };
 }
 
 async function one(row: Row): Promise<void> {
@@ -98,11 +100,11 @@ async function one(row: Row): Promise<void> {
 }
 
 // Reads programs in small rounds until the time budget or the limit is used.
-export async function fillDeep(maxMs: number, limit = 100000): Promise<{ checked: number }> {
+export async function fillDeep(maxMs: number, limit = 100000, group = "ok"): Promise<{ checked: number }> {
   const t0 = Date.now(); let checked = 0;
   while (Date.now() - t0 < maxMs - 50_000 && checked < limit) {
     const take = Math.min(18, limit - checked);
-    const r = await db(`programs?select=id,company,program_url,tiers&published=eq.true&no_public_program=not.is.true&program_url=not.is.null&terms_status=eq.ok&deep_checked_at=is.null&order=id.asc&limit=${take}`);
+    const r = await db(`programs?select=id,company,program_url,tiers&published=eq.true&no_public_program=not.is.true&program_url=not.is.null&terms_status=eq.${group in DEEP_GROUPS ? group : "ok"}&deep_checked_at=is.null&order=id.asc&limit=${take}`);
     const rows: Row[] = r.ok ? await r.json() : [];
     if (!rows.length) break;
     const q = [...rows];
