@@ -28,9 +28,9 @@ Return JSON:
 "steps":[{"text":"one step of how a company joins or gets started, under 110 characters","quote":""}],
 "partners":["names of partner companies shown on the page as the program's partners, copied exactly"]}
 - cookie_days: the number of days a referral is tracked or credited (cookie or attribution window). A number only.
-- tier_details: only tiers with a stated requirement. Skip tiers without one.
+- tier_details: only tiers with a stated requirement. A requirement is something a partner must do or reach to qualify: revenue or pipeline targets, number of customers or deals, certified staff, training, a vetting step, a signed agreement. Benefits, perks and access ("get roadmap updates", "unlock more benefits") are NOT requirements. Skip tiers without a real requirement.
 - steps: 3 to 6 steps in order, only if the page describes how to join or start. Each with its own quote.
-- partners: only real company names listed as partners, at most 40. Skip customers, awards and the company itself.
+- partners: only company names the page presents as its own partners (a partner directory, partner logos or a "our partners" list). Skip customers, case study clients, integrations lists, awards, investors and the company itself. At most 40.
 No dashes, no exclamation marks.`;
 
 async function readPages(url: string): Promise<{ text: string; status: string }> {
