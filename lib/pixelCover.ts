@@ -207,6 +207,20 @@ const PINNED: Record<string, { tpl: Tpl; accent: string }> = {
       ],
     },
   },
+  "types-of-b2b-partners-what-each-one-does-and-earns": {
+    accent: "#FFB86B",
+    tpl: { // six columns, tallest first, like the share of programs by type
+      tag: "Partner types",
+      layers: (_r, a) => [
+        [mix(BG, "#85868B", 0.3), blk(2, 14, 24, 1)],
+        [mix(BG, "#85868B", 0.3), [...blk(19, 12, 3, 2), ...blk(23, 13, 3, 1)]],
+        [mix(BG, "#85868B", 0.5), [...blk(11, 7, 3, 7), ...blk(15, 7, 3, 7)]],
+        [mix(BG, a, 0.55), blk(7, 5, 3, 9)],
+        [a, blk(3, 4, 3, 10)],
+        [LIME, blk(4, 1, 2, 2)],
+      ],
+    },
+  },
 };
 
 export function buildCover(slug: string, title: string, i: number) {
