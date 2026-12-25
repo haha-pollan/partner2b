@@ -63,7 +63,7 @@ export async function deepProgress() {
   return { total, todo, ok, left: Object.keys(DEEP_GROUPS).map((g, i) => ({ group: g, label: DEEP_GROUPS[g], left: left[i] })) };
 }
 
-async function one(row: Row): Promise<void> {
+export async function readDeepFor(row: Row): Promise<void> {
   let status = "unreadable";
   let deep: Record<string, unknown> | null = null;
   try {
@@ -107,7 +107,7 @@ export async function fillDeep(maxMs: number, limit = 100000, group = "ok"): Pro
     const rows: Row[] = r.ok ? await r.json() : [];
     if (!rows.length) break;
     const q = [...rows];
-    await Promise.all(Array.from({ length: 6 }, async () => { for (let c = q.shift(); c; c = q.shift()) { await one(c); checked++; } }));
+    await Promise.all(Array.from({ length: 6 }, async () => { for (let c = q.shift(); c; c = q.shift()) { await readDeepFor(c); checked++; } }));
   }
   return { checked };
 }
