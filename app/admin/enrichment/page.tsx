@@ -3,9 +3,10 @@ import { adminConfigured, db, requireStaff } from "@/lib/admin/session";
 import { getState, processedToday } from "@/lib/enrich/run";
 import { countMissing } from "@/lib/enrich/details";
 import { termsProgress } from "@/lib/enrich/terms";
+import { deepProgress } from "@/lib/enrich/deep";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { hostOf } from "@/lib/enrich/fetch";
-import { removeSite, addProgramPagesAsSources, addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, runTerms, showTerms, setCap, toggleSource, togglePause } from "./actions";
+import { removeSite, addProgramPagesAsSources, addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, runTerms, runDeep, showTerms, setCap, toggleSource, togglePause } from "./actions";
 import SelectAll from "./SelectAll";
 import Submit from "./Submit";
 import ActButton from "./ActButton";
@@ -23,6 +24,27 @@ async function count(path: string) {
 }
 const pillClass = (s: string) => (s === "approved" ? "added" : s === "pending" ? "in_review" : "rejected");
 const when = (iso: string | null) => (iso ? iso.slice(0, 16).replace("T", " ") : "never");
+
+async function DeepCard({ isSuper }: { isSuper: boolean }) {
+  const d = await deepProgress();
+  return (
+    <div className="adm-box" style={{ margin: "0 0 22px" }}>
+      <h2>Deep read</h2>
+      <p className="adm-sub">A second reading of each program&apos;s pages: tracking window, payout minimum and timing, tier requirements, joining steps, certification and named partners. Only values backed by a quote on the page are kept.</p>
+      <div style={{ display: "flex", gap: 28, flexWrap: "wrap", margin: "8px 0 14px" }}>
+        {[["Programs to read", d.total], ["Left to read", d.todo], ["With new facts", d.ok]].map(([l, n]) => (
+          <div key={String(l)}><div className="adm-stat">{n}</div><div className="adm-sub">{l}</div></div>
+        ))}
+      </div>
+      {isSuper ? (
+        <form action={runDeep} style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <input name="limit" type="number" min={1} max={2000} defaultValue={50} style={{ width: 90 }} aria-label="How many programs" />
+          <Submit label="Read the next programs" busy="Reading, about four minutes" cls="btn-p" />
+        </form>
+      ) : null}
+    </div>
+  );
+}
 
 async function TermsCard({ isSuper }: { isSuper: boolean }) {
   const t = await termsProgress();
@@ -118,6 +140,7 @@ export default async function Enrichment({ searchParams }: { searchParams: Promi
       ) : null}
 
       <TermsCard isSuper={isSuper} />
+      <DeepCard isSuper={isSuper} />
 
       <div className="adm-tabs">{tabLink("review", `Review (${pending})`)}{tabLink("companies", "Companies")}{tabLink("sources", "Sources")}</div>
 
