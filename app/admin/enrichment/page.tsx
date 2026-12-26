@@ -7,7 +7,7 @@ import { deepProgress } from "@/lib/enrich/deep";
 import { classifyProgress } from "@/lib/enrich/classify";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { hostOf } from "@/lib/enrich/fetch";
-import { removeSite, addProgramPagesAsSources, addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, runTerms, runDeep, runClassify, runSubmitted, runNoPublic, showTerms, setCap, toggleSource, togglePause } from "./actions";
+import { removeSite, addProgramPagesAsSources, addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, runTerms, runDeep, runClassify, runSubmitted, runNoPublic, runSettle, showTerms, setCap, toggleSource, togglePause } from "./actions";
 import SelectAll from "./SelectAll";
 import Submit from "./Submit";
 import ActButton from "./ActButton";
@@ -25,6 +25,18 @@ async function count(path: string) {
 }
 const pillClass = (s: string) => (s === "approved" ? "added" : s === "pending" ? "in_review" : "rejected");
 const when = (iso: string | null) => (iso ? iso.slice(0, 16).replace("T", " ") : "never");
+
+function SettleCard({ isSuper }: { isSuper: boolean }) {
+  return (
+    <div className="adm-box" style={{ margin: "0 0 22px" }}>
+      <h2>Settle sorted listings</h2>
+      <p className="adm-sub">Acts on the sorted verdicts: a better link on the same site is swapped in and read again, listings that are not real program pages are unpublished, and unreadable pages get one more read before they are unpublished. Rows are kept. This also runs by itself every night.</p>
+      {isSuper ? (
+        <form action={runSettle}><Submit label="Settle now" busy="Working" cls="btn-p" /></form>
+      ) : null}
+    </div>
+  );
+}
 
 function NoPublicCard({ isSuper }: { isSuper: boolean }) {
   return (
@@ -188,6 +200,7 @@ export default async function Enrichment({ searchParams }: { searchParams: Promi
       ) : null}
 
       <TermsCard isSuper={isSuper} />
+      <SettleCard isSuper={isSuper} />
       <NoPublicCard isSuper={isSuper} />
       <SubmittedCard isSuper={isSuper} />
       <DeepCard isSuper={isSuper} />

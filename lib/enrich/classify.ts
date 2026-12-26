@@ -135,3 +135,22 @@ export async function recheckNoPublic(maxMs: number): Promise<{ checked: number;
   const c = await db("programs?select=id&limit=1&published=eq.true&no_public_program=is.true&enrich_proposal->>nopublic_checked=is.null", { headers: { Prefer: "count=exact" } });
   return { checked, kept, unpublished, left: c.ok ? Number((c.headers.get("content-range") || "").split("/")[1]) || 0 : 0 };
 }
+
+// Live listings whose page could not be read (unreadable, blocked, dead link) have no data behind them. They get one more read;
+// if the second read also fails they are unpublished (the row stays). Nothing goes live or stays live without readable data.
+export async function settleUnreadable(): Promise<{ retried: number; unpublished: number }> {
+  const r = await db("programs?select=id,enrich_proposal,terms_status&published=eq.true&terms_status=in.(unreadable,blocked,dead_link)&limit=400");
+  const rows: { id: number; enrich_proposal: Record<string, unknown> | null }[] = r.ok ? await r.json() : [];
+  let retried = 0, unpublished = 0;
+  for (const x of rows) {
+    const ep = x.enrich_proposal ?? {};
+    if (!ep.retried) {
+      await db(`programs?id=eq.${x.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ terms_status: null, terms_checked_at: null, enrich_proposal: { ...ep, retried: true } }) });
+      retried++;
+    } else {
+      await db(`programs?id=eq.${x.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ published: false }) });
+      unpublished++;
+    }
+  }
+  return { retried, unpublished };
+}
