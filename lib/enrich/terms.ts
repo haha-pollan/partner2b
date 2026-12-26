@@ -11,7 +11,7 @@ const ACCEPT = ["Open to join", "Application required", "Invitation only", "Clos
 const FEES = ["Free to join", "Paid", "Certification required"];
 const YN = ["yes", "no"];
 
-export type Row = { id: number; company: string; program_url: string; enrich_proposal: Record<string, unknown> | null };
+export type Row = { id: number; company: string; program_url: string; enrich_proposal: Record<string, unknown> | null; extra?: string };
 type Fld<T> = { value?: T | null; quote?: string } | undefined;
 type Answer = {
   is_program_page?: boolean;
@@ -81,7 +81,9 @@ export async function readTermsFor(row: Row): Promise<void> {
   let terms: Record<string, unknown> | null = null;
   const evidence: Record<string, string> = {};
   try {
-    const { text, status: st } = await readPage(row.program_url);
+    let { text, status: st } = await readPage(row.program_url);
+    // What the company itself wrote when it submitted the program counts as a source, with the page.
+    if (row.extra) { text += `\n\nSUBMITTED BY THE COMPANY:\n${row.extra}`; if (st !== "ok") st = "ok"; }
     status = st;
     if (st === "ok") {
       const a = await askJson<Answer>(SYS, `COMPANY: ${row.company}\nURL: ${row.program_url}\n${text}`);
@@ -126,14 +128,18 @@ export async function readTermsFor(row: Row): Promise<void> {
 }
 
 // Works in small rounds until the time budget is used. Returns how many programs were read.
-export async function fillTerms(maxMs: number): Promise<{ checked: number }> {
-  const t0 = Date.now(); let checked = 0;
-  while (Date.now() - t0 < maxMs - 40_000) {
-    const r = await db("programs?select=id,company,program_url,enrich_proposal&published=eq.true&no_public_program=not.is.true&program_url=not.is.null&terms_checked_at=is.null&order=id.asc&limit=18");
-    const rows: Row[] = r.ok ? await r.json() : [];
+export async function fillTerms(maxMs: number): Promise<{ checked: number; slow: number }> {
+  const t0 = Date.now(); let checked = 0, slow = 0;
+  // One stuck page must never hold up the others: each read gets 50 seconds, then it is skipped and tried again next time.
+  const guarded = (c: Row) => Promise.race([readTermsFor(c).then(() => true), new Promise<boolean>((res) => setTimeout(() => res(false), 50_000))]);
+  const seen = new Set<number>();
+  while (Date.now() - t0 < maxMs - 60_000) {
+    const r = await db("programs?select=id,company,program_url,enrich_proposal&published=eq.true&no_public_program=not.is.true&program_url=not.is.null&terms_checked_at=is.null&order=id.desc&limit=40");
+    const rows: Row[] = (r.ok ? await r.json() : []).filter((x: Row) => !seen.has(x.id));
     if (!rows.length) break;
+    rows.forEach((x) => seen.add(x.id));
     const q = [...rows];
-    await Promise.all(Array.from({ length: 6 }, async () => { for (let c = q.shift(); c; c = q.shift()) { await readTermsFor(c); checked++; } }));
+    await Promise.all(Array.from({ length: 10 }, async () => { for (let c = q.shift(); c; c = q.shift()) { if (Date.now() - t0 > maxMs - 60_000) return; if (await guarded(c)) checked++; else slow++; } }));
   }
-  return { checked };
+  return { checked, slow };
 }

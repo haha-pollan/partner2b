@@ -67,3 +67,14 @@ export async function draftMany(list: Approved[]) {
   return out;
 }
 
+
+// Reads terms and the deep data for one listing right away (used when a listing is added or saved by hand).
+export async function readNow(id: number): Promise<void> {
+  const r = await db(`programs?id=eq.${id}&select=id,company,program_url,tiers,enrich_proposal,terms_checked_at,deep_checked_at,terms_status&limit=1`);
+  const p = r.ok ? (await r.json())[0] : null;
+  if (!p?.program_url) return;
+  if (!p.terms_checked_at) await readTermsFor(p);
+  const t = await db(`programs?id=eq.${id}&select=terms_status,deep_checked_at&limit=1`);
+  const q = t.ok ? (await t.json())[0] : null;
+  if (q?.terms_status === "ok" && !q.deep_checked_at) await readDeepFor({ id: p.id, company: p.company, program_url: p.program_url, tiers: p.tiers });
+}

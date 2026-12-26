@@ -4,6 +4,7 @@ import { db, requireStaff } from "@/lib/admin/session";
 import { ProgramForm, type ProgramValues } from "../ProgramForm";
 import { deleteProgram, saveProgram } from "../actions";
 
+export const maxDuration = 120;
 export const dynamic = "force-dynamic";
 
 export default async function EditProgram({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {

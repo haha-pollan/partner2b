@@ -5,7 +5,7 @@ import { db } from "@/lib/admin/session";
 import { allowedByRobots, extract, hostOf, safeGet } from "./fetch";
 import { askJson } from "./llm";
 
-type Row = { id: number; company: string; program_url: string; tiers: string[] | null };
+export type Row = { id: number; company: string; program_url: string; tiers: string[] | null; extra?: string };
 type Q<T> = { value?: T | null; quote?: string } | undefined;
 type Answer = {
   cookie_days?: Q<number>; min_payout?: Q<string>; payout_schedule?: Q<string>;
@@ -67,7 +67,8 @@ export async function readDeepFor(row: Row): Promise<void> {
   let status = "unreadable";
   let deep: Record<string, unknown> | null = null;
   try {
-    const { text, status: st } = await readPages(row.program_url);
+    let { text, status: st } = await readPages(row.program_url);
+    if (row.extra) { text += `\n\nSUBMITTED BY THE COMPANY:\n${row.extra}`; if (st !== "ok") st = "ok"; }
     status = st;
     if (st === "ok") {
       const a = await askJson<Answer>(SYS, `COMPANY: ${row.company}\nKNOWN TIERS: ${(row.tiers ?? []).join(", ") || "none"}\n${text}`);
@@ -103,7 +104,7 @@ export async function fillDeep(maxMs: number, limit = 100000, group = "ok"): Pro
   const t0 = Date.now(); let checked = 0;
   while (Date.now() - t0 < maxMs - 50_000 && checked < limit) {
     const take = Math.min(18, limit - checked);
-    const r = await db(`programs?select=id,company,program_url,tiers&published=eq.true&no_public_program=not.is.true&program_url=not.is.null&terms_status=eq.${group in DEEP_GROUPS ? group : "ok"}&deep_checked_at=is.null&order=id.asc&limit=${take}`);
+    const r = await db(`programs?select=id,company,program_url,tiers&published=eq.true&no_public_program=not.is.true&program_url=not.is.null&terms_status=eq.${group in DEEP_GROUPS ? group : "ok"}&deep_checked_at=is.null&order=id.desc&limit=${take}`);
     const rows: Row[] = r.ok ? await r.json() : [];
     if (!rows.length) break;
     const q = [...rows];

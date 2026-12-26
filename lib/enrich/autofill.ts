@@ -5,6 +5,7 @@ import { applyVerdicts, classifyLinks } from "./classify";
 import { fillDeep } from "./deep";
 import { draftMany, type Approved } from "./directory";
 import { fillTerms } from "./terms";
+import { rereadSubmitted } from "./submitted";
 
 const COLS = "id,name,website,domain,description,categories,partner_types,subtype,region,has_program,program_url,program_id";
 
@@ -16,6 +17,8 @@ export async function runFill(maxSeconds: number): Promise<string> {
     try { notes.push(await fn()); } catch (e) { notes.push(`${label} stopped: ${e instanceof Error ? e.message : "error"}`); }
   };
 
+  // 0. Programs submitted through the public form are read again with the company's own text first.
+  await step("submitted", 120_000, async () => { const x = await rereadSubmitted(Math.min(left() - 100_000, 120_000)); return `submitted programs updated ${x.done}, ${x.left} left`; });
   // 1. Companies the enrichment is sure about are approved; clearly wrong ones are rejected. Each approved company goes through the full gate.
   await step("approve", 120_000, async () => {
     await db("companies?status=eq.pending&confidence=lt.40", { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status: "rejected" }) });
@@ -28,7 +31,7 @@ export async function runFill(maxSeconds: number): Promise<string> {
     return `${rows.length} approved, ${v.filter((x) => x === "drafted").length} published, ${v.filter((x) => x === "held").length} held back`;
   });
   // 2. Listings that lack terms or the deep read (added by hand, from submissions or by older runs).
-  await step("terms", 90_000, async () => `terms read for ${(await fillTerms(Math.min(left() - 60_000, 70_000) + 40_000)).checked}`);
+  await step("terms", 90_000, async () => `terms read for ${(await fillTerms(Math.min(left() - 20_000, 150_000))).checked}`);
   await step("deep", 70_000, async () => `deep read for ${(await fillDeep(Math.min(left() - 40_000, 70_000) + 50_000, 1000, "ok")).checked}`);
   // 3. Thin listings are sorted and the verdicts applied.
   await step("sort", 60_000, async () => `sorted ${(await classifyLinks(Math.min(left() - 30_000, 60_000) + 40_000, 1000, "thin")).checked}`);
