@@ -6,6 +6,7 @@ import { hostOf, skipHost } from "@/lib/enrich/fetch";
 import { fetchAll, findSources, runEnrichment } from "@/lib/enrich/run";
 import { fillTerms } from "@/lib/enrich/terms";
 import { fillDeep } from "@/lib/enrich/deep";
+import { rereadSubmitted } from "@/lib/enrich/submitted";
 import { classifyLinks } from "@/lib/enrich/classify";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { AI_CATEGORIES } from "@/lib/ai";
@@ -198,4 +199,11 @@ export async function runClassify(f: FormData) {
   catch (e) { note = e instanceof Error && e.message === "not_configured" ? "OpenAI key missing" : `Stopped: ${e instanceof Error ? e.message : "error"}`; }
   await logAction(staff, "classify_run", undefined, note);
   go({ msg: note });
+}
+
+export async function runSubmitted() {
+  const staff = await requireSuper();
+  const x = await rereadSubmitted(240_000);
+  await logAction(staff, "submitted_reread", String(x.done));
+  go({ msg: `${x.done} submitted programs updated from their own submission text and website.${x.left ? ` ${x.left} left, run it again.` : ""}` });
 }

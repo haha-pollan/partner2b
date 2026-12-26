@@ -5,7 +5,7 @@ import { db } from "@/lib/admin/session";
 import { allowedByRobots, extract, hostOf, safeGet } from "./fetch";
 import { askJson } from "./llm";
 
-type Row = { id: number; company: string; program_url: string; tiers: string[] | null };
+export type Row = { id: number; company: string; program_url: string; tiers: string[] | null; extra?: string };
 type Q<T> = { value?: T | null; quote?: string } | undefined;
 type Answer = {
   cookie_days?: Q<number>; min_payout?: Q<string>; payout_schedule?: Q<string>;
@@ -67,7 +67,8 @@ export async function readDeepFor(row: Row): Promise<void> {
   let status = "unreadable";
   let deep: Record<string, unknown> | null = null;
   try {
-    const { text, status: st } = await readPages(row.program_url);
+    let { text, status: st } = await readPages(row.program_url);
+    if (row.extra) { text += `\n\nSUBMITTED BY THE COMPANY:\n${row.extra}`; if (st !== "ok") st = "ok"; }
     status = st;
     if (st === "ok") {
       const a = await askJson<Answer>(SYS, `COMPANY: ${row.company}\nKNOWN TIERS: ${(row.tiers ?? []).join(", ") || "none"}\n${text}`);

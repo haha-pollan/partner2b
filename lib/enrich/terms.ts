@@ -11,7 +11,7 @@ const ACCEPT = ["Open to join", "Application required", "Invitation only", "Clos
 const FEES = ["Free to join", "Paid", "Certification required"];
 const YN = ["yes", "no"];
 
-export type Row = { id: number; company: string; program_url: string; enrich_proposal: Record<string, unknown> | null };
+export type Row = { id: number; company: string; program_url: string; enrich_proposal: Record<string, unknown> | null; extra?: string };
 type Fld<T> = { value?: T | null; quote?: string } | undefined;
 type Answer = {
   is_program_page?: boolean;
@@ -81,7 +81,9 @@ export async function readTermsFor(row: Row): Promise<void> {
   let terms: Record<string, unknown> | null = null;
   const evidence: Record<string, string> = {};
   try {
-    const { text, status: st } = await readPage(row.program_url);
+    let { text, status: st } = await readPage(row.program_url);
+    // What the company itself wrote when it submitted the program counts as a source, with the page.
+    if (row.extra) { text += `\n\nSUBMITTED BY THE COMPANY:\n${row.extra}`; if (st !== "ok") st = "ok"; }
     status = st;
     if (st === "ok") {
       const a = await askJson<Answer>(SYS, `COMPANY: ${row.company}\nURL: ${row.program_url}\n${text}`);

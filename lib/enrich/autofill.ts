@@ -5,6 +5,7 @@ import { applyVerdicts, classifyLinks } from "./classify";
 import { fillDeep } from "./deep";
 import { draftMany, type Approved } from "./directory";
 import { fillTerms } from "./terms";
+import { rereadSubmitted } from "./submitted";
 
 const COLS = "id,name,website,domain,description,categories,partner_types,subtype,region,has_program,program_url,program_id";
 
@@ -16,6 +17,8 @@ export async function runFill(maxSeconds: number): Promise<string> {
     try { notes.push(await fn()); } catch (e) { notes.push(`${label} stopped: ${e instanceof Error ? e.message : "error"}`); }
   };
 
+  // 0. Programs submitted through the public form are read again with the company's own text first.
+  await step("submitted", 120_000, async () => { const x = await rereadSubmitted(Math.min(left() - 100_000, 120_000)); return `submitted programs updated ${x.done}, ${x.left} left`; });
   // 1. Companies the enrichment is sure about are approved; clearly wrong ones are rejected. Each approved company goes through the full gate.
   await step("approve", 120_000, async () => {
     await db("companies?status=eq.pending&confidence=lt.40", { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status: "rejected" }) });
