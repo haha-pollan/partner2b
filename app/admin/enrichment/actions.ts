@@ -167,7 +167,7 @@ export async function importDirectory() {
 export async function runTerms() {
   const staff = await requireSuper();
   let note = "";
-  try { const r = await fillTerms(250_000); note = `Read the terms of ${r.checked} programs`; }
+  try { const r = await fillTerms(250_000); note = `Read the terms of ${r.checked} programs${r.slow ? `, ${r.slow} too slow and skipped` : ""}`; }
   catch (e) { note = e instanceof Error && e.message === "not_configured" ? "OpenAI key missing" : `Stopped: ${e instanceof Error ? e.message : "error"}`; }
   await logAction(staff, "terms_run", undefined, note);
   go({ msg: note });
