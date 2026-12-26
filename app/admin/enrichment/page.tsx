@@ -7,7 +7,7 @@ import { deepProgress } from "@/lib/enrich/deep";
 import { classifyProgress } from "@/lib/enrich/classify";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { hostOf } from "@/lib/enrich/fetch";
-import { removeSite, addProgramPagesAsSources, addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, runTerms, runDeep, runClassify, runSubmitted, showTerms, setCap, toggleSource, togglePause } from "./actions";
+import { removeSite, addProgramPagesAsSources, addSource, approveConfident, findNow, importDirectory, reviewMany, reviewOne, runNow, runTerms, runDeep, runClassify, runSubmitted, runNoPublic, showTerms, setCap, toggleSource, togglePause } from "./actions";
 import SelectAll from "./SelectAll";
 import Submit from "./Submit";
 import ActButton from "./ActButton";
@@ -25,6 +25,18 @@ async function count(path: string) {
 }
 const pillClass = (s: string) => (s === "approved" ? "added" : s === "pending" ? "in_review" : "rejected");
 const when = (iso: string | null) => (iso ? iso.slice(0, 16).replace("T", " ") : "never");
+
+function NoPublicCard({ isSuper }: { isSuper: boolean }) {
+  return (
+    <div className="adm-box" style={{ margin: "0 0 22px" }}>
+      <h2>Listings flagged &quot;no public program&quot;</h2>
+      <p className="adm-sub">Live listings that every read step skips. Each link is opened: real program pages are read in full, the rest are unpublished. This also runs by itself every night.</p>
+      {isSuper ? (
+        <form action={runNoPublic}><Submit label="Check these listings" busy="Checking, about four minutes" cls="btn-p" /></form>
+      ) : null}
+    </div>
+  );
+}
 
 function SubmittedCard({ isSuper }: { isSuper: boolean }) {
   return (
@@ -176,6 +188,7 @@ export default async function Enrichment({ searchParams }: { searchParams: Promi
       ) : null}
 
       <TermsCard isSuper={isSuper} />
+      <NoPublicCard isSuper={isSuper} />
       <SubmittedCard isSuper={isSuper} />
       <DeepCard isSuper={isSuper} />
       <ClassifyCard isSuper={isSuper} />
