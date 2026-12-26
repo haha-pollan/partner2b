@@ -7,7 +7,7 @@ import { fetchAll, findSources, runEnrichment } from "@/lib/enrich/run";
 import { fillTerms } from "@/lib/enrich/terms";
 import { fillDeep } from "@/lib/enrich/deep";
 import { rereadSubmitted } from "@/lib/enrich/submitted";
-import { classifyLinks } from "@/lib/enrich/classify";
+import { classifyLinks, recheckNoPublic } from "@/lib/enrich/classify";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { AI_CATEGORIES } from "@/lib/ai";
 import { draftMany, type Approved } from "@/lib/enrich/directory";
@@ -206,4 +206,11 @@ export async function runSubmitted() {
   const x = await rereadSubmitted(240_000);
   await logAction(staff, "submitted_reread", String(x.done));
   go({ msg: `${x.done} submitted programs updated from their own submission text and website.${x.left ? ` ${x.left} left, run it again.` : ""}` });
+}
+
+export async function runNoPublic() {
+  const staff = await requireSuper();
+  const x = await recheckNoPublic(250_000);
+  await logAction(staff, "nopublic_recheck", String(x.checked), `${x.kept} real programs, ${x.unpublished} unpublished`);
+  go({ msg: `Checked ${x.checked} listings flagged "no public program": ${x.kept} are real programs and will be read in full, ${x.unpublished} unpublished.${x.left ? ` ${x.left} left, run it again.` : ""}` });
 }

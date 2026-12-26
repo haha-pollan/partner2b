@@ -1,7 +1,7 @@
 // The nightly fill job. Nothing here needs a person: it approves confident companies (each is checked, read and published only when
 // its data is found), reads terms and the deep data for any listing that lacks them, sorts thin listings, and then acts on the verdicts.
 import { db } from "@/lib/admin/session";
-import { applyVerdicts, classifyLinks } from "./classify";
+import { applyVerdicts, classifyLinks, recheckNoPublic } from "./classify";
 import { fillDeep } from "./deep";
 import { draftMany, type Approved } from "./directory";
 import { fillTerms } from "./terms";
@@ -30,6 +30,8 @@ export async function runFill(maxSeconds: number): Promise<string> {
     const v = await draftMany(rows);
     return `${rows.length} approved, ${v.filter((x) => x === "drafted").length} published, ${v.filter((x) => x === "held").length} held back`;
   });
+  // 1b. Live listings flagged "no public program" are sorted: real programs are read in full, the rest unpublished.
+  await step("nopublic", 100_000, async () => { const x = await recheckNoPublic(Math.min(left() - 80_000, 120_000)); return `no-public listings checked ${x.checked}, ${x.kept} real, ${x.unpublished} unpublished, ${x.left} left`; });
   // 2. Listings that lack terms or the deep read (added by hand, from submissions or by older runs).
   await step("terms", 90_000, async () => `terms read for ${(await fillTerms(Math.min(left() - 20_000, 150_000))).checked}`);
   await step("deep", 70_000, async () => `deep read for ${(await fillDeep(Math.min(left() - 40_000, 70_000) + 50_000, 1000, "ok")).checked}`);

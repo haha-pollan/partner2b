@@ -49,7 +49,7 @@ export async function checkProgramLink(company: string, url: string): Promise<{ 
   } catch { return { ok: false, url, verdict: "unreadable", reason: "Check failed" }; }
 }
 
-async function one(row: Row) {
+async function one(row: Row): Promise<Record<string, unknown>> {
   let out: Record<string, unknown> = { verdict: "unreadable", reason: "Page could not be read" };
   try {
     if (await allowedByRobots(row.program_url)) {
@@ -67,6 +67,7 @@ async function one(row: Row) {
     } else out = { verdict: "unreadable", reason: "Blocked by robots.txt" };
   } catch (e) { if (e instanceof Error && e.message.startsWith("openai_")) throw e; }
   await db(`programs?id=eq.${row.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ enrich_proposal: { ...(row.enrich_proposal ?? {}), classify: out } }) });
+  return out;
 }
 
 export async function classifyLinks(maxMs: number, limit = 100000, group = "thin"): Promise<{ checked: number }> {
@@ -100,4 +101,37 @@ export async function applyVerdicts(): Promise<{ swapped: number; unpublished: n
     }
   }
   return { swapped, unpublished };
+}
+
+
+// Live listings flagged "no public program": every read step skips them, so they sit thin. Each link is opened and sorted.
+// A real program page: the flag is cleared and the listing is read in full (the nightly fill does the reading). A better link on
+// the same site is swapped in the same way. Anything else is unpublished (the row stays, so it can be restored).
+export async function recheckNoPublic(maxMs: number): Promise<{ checked: number; kept: number; unpublished: number; left: number }> {
+  const t0 = Date.now(); let checked = 0, kept = 0, unpublished = 0;
+  const reset = { no_public_program: false, terms_status: null, terms_checked_at: null, terms: null, terms_public: false, deep: null, deep_status: null, deep_checked_at: null };
+  while (Date.now() - t0 < maxMs - 40_000) {
+    const r = await db("programs?select=id,company,program_url,enrich_proposal&published=eq.true&no_public_program=is.true&program_url=not.is.null&enrich_proposal->>nopublic_checked=is.null&order=id.desc&limit=18");
+    const rows: Row[] = r.ok ? await r.json() : [];
+    if (!rows.length) break;
+    const q = [...rows];
+    await Promise.all(Array.from({ length: 8 }, async () => {
+      for (let c = q.shift(); c; c = q.shift()) {
+        const v = await one(c);
+        const ep = { ...(c.enrich_proposal ?? {}), classify: v, nopublic_checked: true };
+        const good = v.verdict === "program";
+        const better = typeof v.better_url === "string" ? v.better_url : "";
+        if (good || better) {
+          await db(`programs?id=eq.${c.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ...reset, ...(good ? {} : { program_url: better }), enrich_proposal: ep }) });
+          kept++;
+        } else {
+          await db(`programs?id=eq.${c.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ published: false, enrich_proposal: ep }) });
+          unpublished++;
+        }
+        checked++;
+      }
+    }));
+  }
+  const c = await db("programs?select=id&limit=1&published=eq.true&no_public_program=is.true&enrich_proposal->>nopublic_checked=is.null", { headers: { Prefer: "count=exact" } });
+  return { checked, kept, unpublished, left: c.ok ? Number((c.headers.get("content-range") || "").split("/")[1]) || 0 : 0 };
 }
