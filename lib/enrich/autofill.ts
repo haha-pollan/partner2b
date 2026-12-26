@@ -1,7 +1,7 @@
 // The nightly fill job. Nothing here needs a person: it approves confident companies (each is checked, read and published only when
 // its data is found), reads terms and the deep data for any listing that lacks them, sorts thin listings, and then acts on the verdicts.
 import { db } from "@/lib/admin/session";
-import { applyVerdicts, classifyLinks, recheckNoPublic } from "./classify";
+import { applyVerdicts, classifyLinks, recheckNoPublic, settleUnreadable } from "./classify";
 import { fillDeep } from "./deep";
 import { draftMany, type Approved } from "./directory";
 import { fillTerms } from "./terms";
@@ -37,6 +37,7 @@ export async function runFill(maxSeconds: number): Promise<string> {
   await step("deep", 70_000, async () => `deep read for ${(await fillDeep(Math.min(left() - 40_000, 70_000) + 50_000, 1000, "ok")).checked}`);
   // 3. Thin listings are sorted and the verdicts applied.
   await step("sort", 60_000, async () => `sorted ${(await classifyLinks(Math.min(left() - 30_000, 60_000) + 40_000, 1000, "thin")).checked}`);
+  await step("settle", 10_000, async () => { const a = await settleUnreadable(); return `unreadable: ${a.retried} read again, ${a.unpublished} unpublished`; });
   await step("apply", 10_000, async () => { const a = await applyVerdicts(); return `${a.swapped} links swapped, ${a.unpublished} unpublished`; });
   return notes.join("; ");
 }
