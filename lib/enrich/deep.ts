@@ -103,7 +103,7 @@ export async function fillDeep(maxMs: number, limit = 100000, group = "ok"): Pro
   const t0 = Date.now(); let checked = 0;
   while (Date.now() - t0 < maxMs - 50_000 && checked < limit) {
     const take = Math.min(18, limit - checked);
-    const r = await db(`programs?select=id,company,program_url,tiers&published=eq.true&no_public_program=not.is.true&program_url=not.is.null&terms_status=eq.${group in DEEP_GROUPS ? group : "ok"}&deep_checked_at=is.null&order=id.asc&limit=${take}`);
+    const r = await db(`programs?select=id,company,program_url,tiers&published=eq.true&no_public_program=not.is.true&program_url=not.is.null&terms_status=eq.${group in DEEP_GROUPS ? group : "ok"}&deep_checked_at=is.null&order=id.desc&limit=${take}`);
     const rows: Row[] = r.ok ? await r.json() : [];
     if (!rows.length) break;
     const q = [...rows];

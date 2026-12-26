@@ -3,6 +3,7 @@ import { db, requireStaff } from "@/lib/admin/session";
 import { ProgramForm, type ProgramValues } from "../ProgramForm";
 import { createProgram } from "../actions";
 
+export const maxDuration = 120;
 export const dynamic = "force-dynamic";
 
 export default async function NewProgram({ searchParams }: { searchParams: Promise<{ from?: string; err?: string }> }) {

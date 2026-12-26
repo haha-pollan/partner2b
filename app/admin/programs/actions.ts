@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { db, logAction, requireStaff, requireSuper } from "@/lib/admin/session";
+import { readNow } from "@/lib/enrich/directory";
 import { ALL_CATEGORIES, COMMISSION_MODELS, FEATURE_TAGS, PROGRAM_TYPES, badCopy, hostOf, lines, slugify } from "@/lib/admin/programs";
 
 const FIELDS = ["company", "product_note", "product_category", "sub_category", "primary_type", "region", "program_url", "description", "company_description", "requirements"] as const;
@@ -55,6 +56,8 @@ export async function saveProgram(f: FormData) {
   if (!old) redirect("/admin/programs");
   const r = await db(`programs?id=eq.${id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(row) });
   if (!r.ok) back(path, "Could not save. Please try again.");
+  // A listing that has never been read gets its terms and deep data now, so a page is never published thin.
+  if (!old.terms_checked_at) { try { await readNow(id); } catch { /* the nightly fill retries */ } }
 
   const changed = Object.keys(row).filter((k) => JSON.stringify(row[k]) !== JSON.stringify(old[k]));
   await logAction(staff, "program_update", String(id), `${old.company}: ${changed.join(", ") || "no change"}`);
@@ -87,6 +90,7 @@ export async function createProgram(f: FormData) {
   });
   if (!ins.ok) back(path, "Could not create the listing. Please try again.");
   await logAction(staff, "program_create", String(next), String(row.company));
+  try { await readNow(next); } catch { /* the nightly fill retries */ }
   if (from) {
     await db(`submissions?id=eq.${from}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status: "in_review", handled_by: staff.email, handled_at: new Date().toISOString() }) });
   }

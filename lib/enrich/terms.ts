@@ -129,7 +129,7 @@ export async function readTermsFor(row: Row): Promise<void> {
 export async function fillTerms(maxMs: number): Promise<{ checked: number }> {
   const t0 = Date.now(); let checked = 0;
   while (Date.now() - t0 < maxMs - 40_000) {
-    const r = await db("programs?select=id,company,program_url,enrich_proposal&published=eq.true&no_public_program=not.is.true&program_url=not.is.null&terms_checked_at=is.null&order=id.asc&limit=18");
+    const r = await db("programs?select=id,company,program_url,enrich_proposal&published=eq.true&no_public_program=not.is.true&program_url=not.is.null&terms_checked_at=is.null&order=id.desc&limit=18");
     const rows: Row[] = r.ok ? await r.json() : [];
     if (!rows.length) break;
     const q = [...rows];
