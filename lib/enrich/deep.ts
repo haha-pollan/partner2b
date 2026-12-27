@@ -68,7 +68,7 @@ export async function readDeepFor(row: Row): Promise<void> {
   let deep: Record<string, unknown> | null = null;
   try {
     let { text, status: st } = await readPages(row.program_url);
-    if (row.extra) { text += `\n\nSUBMITTED BY THE COMPANY:\n${row.extra}`; if (st !== "ok") st = "ok"; }
+    if (row.extra) { text += `\n\nSUBMITTED BY THE COMPANY (when it differs from the page, the company's own text is the one to use):\n${row.extra}`; if (st !== "ok") st = "ok"; }
     status = st;
     if (st === "ok") {
       const a = await askJson<Answer>(SYS, `COMPANY: ${row.company}\nKNOWN TIERS: ${(row.tiers ?? []).join(", ") || "none"}\n${text}`);
