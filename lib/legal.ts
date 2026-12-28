@@ -18,6 +18,7 @@ export const PRIVACY: Section[] = [
     h: "What we collect",
     p: [
       "Browsing the directory does not require an account, and we do not ask you for any information to read it.",
+      "When you submit a program, claim a listing or send a correction, we collect your name, your email address and the details you enter. We also store the campaign tags in the link you came from, the page that referred you and the country your connection comes from (a two letter country code only, never your IP address).",
       "When you download the Ecosystem-Led Growth Playbook (partner2b.com/playbook), we collect your email address and, if you choose to give them, your name and company. We also store the campaign tags in the link you came from and the page that referred you, so we know which content brought you here.",
       "When you use the Program builder, we collect your email address and what you enter about your company and your program goals, such as your website, company name and category. This is used to create your strategy report and to follow up on it.",
       "When you use the Partner pipeline calculator, you enter figures about your company, such as a revenue goal, a deal size and a sales cycle. If you choose to see the full results, we also collect your name and email address, the figures you entered, the campaign tags in the link you came from and the page that referred you.",

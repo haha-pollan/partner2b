@@ -49,8 +49,15 @@ export async function sendSubmission(_prev: FormState, f: FormData): Promise<For
   // Where the person came from. No browser details are stored, only a label such as "ChatGPT" or "Automated tool".
   const entry = { path: s(f, "entry_path").slice(0, 200), referrer: s(f, "entry_referrer").slice(0, 120), utm_source: s(f, "entry_utm_source").slice(0, 80), utm_medium: s(f, "entry_utm_medium").slice(0, 80), utm_campaign: s(f, "entry_utm_campaign").slice(0, 80) };
   let agent: string | null = null;
-  try { agent = agentFromUA((await headers()).get("user-agent")); } catch { /* ignore */ }
-  const tracking = { channel: channelOf(entry, agent), entry_path: entry.path || null, referrer: entry.referrer || null, utm_source: entry.utm_source || null, utm_medium: entry.utm_medium || null, utm_campaign: entry.utm_campaign || null, agent };
+  let country: string | null = null;
+  try {
+    const h = await headers();
+    agent = agentFromUA(h.get("user-agent"));
+    // Two letter country code set by the host from the connection. The IP address itself is never stored.
+    const c = (h.get("x-vercel-ip-country") || "").trim().toUpperCase();
+    country = /^[A-Z]{2}$/.test(c) ? c : null;
+  } catch { /* ignore */ }
+  const tracking = { channel: channelOf(entry, agent), entry_path: entry.path || null, referrer: entry.referrer || null, utm_source: entry.utm_source || null, utm_medium: entry.utm_medium || null, utm_campaign: entry.utm_campaign || null, agent, visitor_country: country };
 
   try {
     const send = (body: Record<string, unknown>) => fetch(`${URL}/rest/v1/submissions`, {
