@@ -83,7 +83,7 @@ export async function readTermsFor(row: Row): Promise<void> {
   try {
     let { text, status: st } = await readPage(row.program_url);
     // What the company itself wrote when it submitted the program counts as a source, with the page.
-    if (row.extra) { text += `\n\nSUBMITTED BY THE COMPANY:\n${row.extra}`; if (st !== "ok") st = "ok"; }
+    if (row.extra) { text += `\n\nSUBMITTED BY THE COMPANY (when it differs from the page, the company's own text is the one to use):\n${row.extra}`; if (st !== "ok") st = "ok"; }
     status = st;
     if (st === "ok") {
       const a = await askJson<Answer>(SYS, `COMPANY: ${row.company}\nURL: ${row.program_url}\n${text}`);
