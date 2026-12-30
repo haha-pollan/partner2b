@@ -1,3 +1,4 @@
+import { TYPE_CONSULTING } from "@/lib/formsConfig";
 import type { Program } from "@/lib/programs";
 import { TYPES } from "@/lib/formsConfig";
 import {
@@ -63,7 +64,7 @@ function recommendedTypes(i: BuilderInput) {
   const g2 = GOALS.find((g) => g.id === i.goal2);
   if (g2) Object.entries(g2.types).forEach(([t, n]) => add(t, n * 0.5));
   Object.entries(CATEGORY_TYPE_BIAS[i.category] ?? {}).forEach(([t, n]) => add(t, n));
-  if (i.audience === "Large enterprises") add("Services", 1);
+  if (i.audience === "Large enterprises") add(TYPE_CONSULTING, 1);
   if (i.audience === "Small businesses") { add("Referral", 1); if (group === "infra") add("MSP", 1); }
   if (i.stage === "No partner program yet") add("Referral", 1);
   return Object.entries(w).filter(([t]) => TYPES.includes(t)).sort((a, b) => b[1] - a[1]).slice(0, 3);

@@ -1,3 +1,4 @@
+import { normType, TYPE_CONSULTING, OLD_TYPE_SERVICES } from "@/lib/formsConfig";
 export type Program = {
   id: number;
   slug: string;
@@ -53,7 +54,7 @@ export async function getPrograms(): Promise<Program[]> {
     });
     if (!res.ok) throw new Error(`Supabase error ${res.status}`);
     const rows = (await res.json()) as ListRow[];
-    out.push(...rows.map((r) => ({ ...r, benefits: [], company_description: null, requirements: null, how_it_works: null })));
+    out.push(...rows.map((r) => ({ ...r, program_types: r.program_types.map(normType), primary_type: normType(r.primary_type), benefits: [], company_description: null, requirements: null, how_it_works: null })));
     if (rows.length < 1000) break;
   }
   return out;
@@ -67,7 +68,8 @@ export async function getProgram(slug: string): Promise<Program | undefined> {
   });
   if (!res.ok) throw new Error(`Supabase error ${res.status}`);
   const rows = (await res.json()) as Program[];
-  return rows[0];
+  const row = rows[0];
+  return row ? { ...row, program_types: row.program_types.map(normType), primary_type: normType(row.primary_type) } : row;
 }
 
 // The first 3 other programs in the same category, in the same order the full list uses
@@ -79,7 +81,7 @@ export async function getRelated(category: string, excludeId: number, n = 3): Pr
   );
   if (!res.ok) throw new Error(`Supabase error ${res.status}`);
   const rows = (await res.json()) as ListRow[];
-  return rows.map((r) => ({ ...r, benefits: [], company_description: null, requirements: null, how_it_works: null }));
+  return rows.map((r) => ({ ...r, program_types: r.program_types.map(normType), primary_type: normType(r.primary_type), benefits: [], company_description: null, requirements: null, how_it_works: null }));
 }
 
 export function commissionLabel(p: Program): string {
@@ -181,9 +183,9 @@ export async function getSimilar(p: Program, n = 3): Promise<Program[]> {
   const get = async (extra: string, lim: number) => {
     const res = await fetch(`${base}${extra}${order}&limit=${lim}`, { headers: { apikey: KEY }, next: { revalidate: 604800, tags: ["programs"] } });
     if (!res.ok) return [] as Program[];
-    return ((await res.json()) as ListRow[]).map((r) => ({ ...r, benefits: [], company_description: null, requirements: null, how_it_works: null }));
+    return ((await res.json()) as ListRow[]).map((r) => ({ ...r, program_types: r.program_types.map(normType), primary_type: normType(r.primary_type), benefits: [], company_description: null, requirements: null, how_it_works: null }));
   };
-  const same = await get(`&primary_type=eq.${encodeURIComponent(p.primary_type)}`, n);
+  const same = await get(`&primary_type=in.(${encodeURIComponent(p.primary_type === TYPE_CONSULTING ? `"${TYPE_CONSULTING}","${OLD_TYPE_SERVICES}"` : `"${p.primary_type}"`)})`, n);
   if (same.length >= n) return same;
   const ids = new Set(same.map((r) => r.id));
   const more = (await get("", n + same.length)).filter((r) => !ids.has(r.id));

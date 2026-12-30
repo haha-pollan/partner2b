@@ -4,7 +4,7 @@ const TYPES: Record<string, { kind: string; bg: string; fg: string }> = {
   Reseller: { kind: "bars", bg: "#7C5CFF", fg: "#FFFFFF" },
   Referral: { kind: "diamond", bg: "#FFFFFF", fg: "#0A0A0B" },
   Technology: { kind: "grid", bg: "#A8FF5C", fg: "#0A0A0B" },
-  Services: { kind: "slants", bg: "#7C5CFF", fg: "#FFFFFF" },
+  "Consulting and implementation": { kind: "slants", bg: "#7C5CFF", fg: "#FFFFFF" },
   MSP: { kind: "hex", bg: "#FFFFFF", fg: "#0A0A0B" },
   "OEM or white label": { kind: "stairs", bg: "#A8FF5C", fg: "#0A0A0B" },
 };

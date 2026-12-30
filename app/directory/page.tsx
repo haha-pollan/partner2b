@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { normType } from "@/lib/formsConfig";
 import { getPrograms } from "@/lib/programs";
 import { JsonLd, SITE, crumbs } from "@/components/JsonLd";
 import { DirectoryView, type SP } from "@/components/DirectoryView";
@@ -14,10 +15,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const keys = ["q", "type", "cat", "com", "feat", "region", "ai"].filter((k) => one(k));
   const page = Math.max(1, parseInt(one("page") || "1", 10) || 1);
   if (!keys.length && page === 1) return { title: BASE_TITLE, description: BASE_DESC, alternates: { canonical: "/directory" } };
-  const parts = keys.map((k) => (k === "ai" ? "AI programs" : one(k)));
+  const parts = keys.map((k) => (k === "ai" ? "AI programs" : k === "type" ? normType(one(k)) : one(k)));
   const label = parts.join(", ");
   const tail = page > 1 ? ` (page ${page})` : "";
-  const hub = keys.length === 1 && page === 1 ? HUBS.find((h) => (k0(keys[0]) === h.kind) && h.value === one(keys[0])) : undefined;
+  const hub = keys.length === 1 && page === 1 ? HUBS.find((h) => (k0(keys[0]) === h.kind) && h.value === normType(one(keys[0]))) : undefined;
   return {
     title: `${label ? label + ": " : ""}partner programs${tail} | Partner2B Directory`,
     description: `${label ? `Partner programs filtered by ${label}` : "B2B partner programs"}${tail}, with commission, tiers and links to the official pages. Free on Partner2B Directory.`,
