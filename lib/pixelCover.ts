@@ -221,6 +221,22 @@ const PINNED: Record<string, { tpl: Tpl; accent: string }> = {
       ],
     },
   },
+  "state-of-b2b-partner-programs-2026-what-1625-list": {
+    accent: "#A8FF5C",
+    tpl: { // a ladder of eight bars, one per benefit, the deal registration bar in the accent
+      tag: "State of 2026",
+      layers: (_r, a) => [
+        [mix(BG, "#85868B", 0.3), blk(2, 14, 24, 1)],
+        [mix(BG, "#85868B", 0.3), [...blk(21, 11, 2, 3), ...blk(24, 12, 2, 2)]],
+        [mix(BG, "#85868B", 0.5), [...blk(15, 8, 2, 6), ...blk(18, 10, 2, 4)]],
+        [mix(BG, "#85868B", 0.5), blk(12, 6, 2, 8)],
+        [mix(BG, a, 0.55), blk(9, 4, 2, 10)],
+        [mix(BG, "#85868B", 0.5), blk(6, 3, 2, 11)],
+        [LIME, blk(3, 1, 2, 2)],
+        [a, blk(3, 4, 2, 10)],
+      ],
+    },
+  },
 };
 
 export function buildCover(slug: string, title: string, i: number) {
