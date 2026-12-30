@@ -28,6 +28,7 @@ export const A: Term[] = [
     ],
     related: ["b2b-partnership", "channel-partner", "partner-program", "partner-discovery"],
     link: { label: "Find B2B partner programs", href: "/directory" },
+    article: { label: "Types of B2B partners: what each one does and earns", href: "/post/types-of-b2b-partners-what-each-one-does-and-earns" },
   },
   {
     slug: "b2b-partnership", term: "B2B partnership", group: "Ecosystem and strategy",
