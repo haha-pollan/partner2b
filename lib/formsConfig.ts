@@ -1,4 +1,8 @@
-export const TYPES = ["Reseller", "Referral", "Technology", "Services", "MSP", "OEM or white label"];
+// The partner type for consultancies, agencies and system integrators. It was called "Services" before; old rows and old links still work.
+export const TYPE_CONSULTING = "Consulting and implementation";
+export const OLD_TYPE_SERVICES = "Services";
+export const normType = (t: string) => (t === OLD_TYPE_SERVICES ? TYPE_CONSULTING : t);
+export const TYPES = ["Reseller", "Referral", "Technology", TYPE_CONSULTING, "MSP", "OEM or white label"];
 export const CATEGORIES = [
   "Payments", "Billing and subscriptions", "Buy now, pay later", "Fraud, risk and compliance", "Identity and KYC",
   "Banking as a service and card issuing", "Core and digital banking", "Open banking and financial data",

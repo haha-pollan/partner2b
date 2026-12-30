@@ -1,3 +1,4 @@
+import { TYPE_CONSULTING } from "@/lib/formsConfig";
 import { CATEGORIES } from "@/lib/formsConfig";
 
 export const OTHER = "Other or not listed";
@@ -5,10 +6,10 @@ export const BUILDER_CATEGORIES = [...CATEGORIES, OTHER];
 
 export type Goal = { id: string; label: string; types: Record<string, number>; features: string[]; kpis: string[]; action: string };
 export const GOALS: Goal[] = [
-  { id: "pipeline", label: "Generate more qualified pipeline", types: { Referral: 3, Reseller: 2, Services: 1 }, features: ["Deal registration", "Referral fee", "Co-marketing funds"],
+  { id: "pipeline", label: "Generate more qualified pipeline", types: { Referral: 3, Reseller: 2, [TYPE_CONSULTING]: 1 }, features: ["Deal registration", "Referral fee", "Co-marketing funds"],
     kpis: ["Partner-sourced pipeline value", "Qualified introductions per partner per quarter", "Win rate on partner deals versus direct deals"],
     action: "Set up a one-page deal registration flow so partners know a lead is protected the moment they send it." },
-  { id: "regions", label: "Enter new regions or markets", types: { Reseller: 3, Services: 2, Referral: 1 }, features: ["Discount on resale", "Training", "Partner portal"],
+  { id: "regions", label: "Enter new regions or markets", types: { Reseller: 3, [TYPE_CONSULTING]: 2, Referral: 1 }, features: ["Discount on resale", "Training", "Partner portal"],
     kpis: ["Revenue from new regions through partners", "Active partners per target region", "Time from partner signing to first deal"],
     action: "Shortlist target regions and name the first local partner type to recruit in each one." },
   { id: "leverage", label: "Grow sales without adding more reps", types: { Reseller: 3, Referral: 2, MSP: 1 }, features: ["Discount on resale", "Deal registration", "Partner portal"],
@@ -17,7 +18,7 @@ export const GOALS: Goal[] = [
   { id: "integrations", label: "Add value through integrations", types: { Technology: 3, Referral: 1 }, features: ["Marketplace listing", "Co-marketing funds", "Training"],
     kpis: ["Live integrations published", "Customers using at least one integration", "Joint leads from technology partners"],
     action: "Publish integration documentation and a listing template so a technology partner can start without a call." },
-  { id: "delivery", label: "Add implementation and services capacity", types: { Services: 3, Technology: 1, MSP: 1 }, features: ["Training", "Tiered benefits", "Partner portal"],
+  { id: "delivery", label: "Add implementation and services capacity", types: { [TYPE_CONSULTING]: 3, Technology: 1, MSP: 1 }, features: ["Training", "Tiered benefits", "Partner portal"],
     kpis: ["Certified partner consultants", "Projects delivered by partners", "Customer satisfaction on partner-led projects"],
     action: "Define a certification path so you can tell which partners are ready to deliver without your help." },
   { id: "marketplace", label: "Sell through cloud and app marketplaces", types: { Technology: 3, Reseller: 2, Referral: 1 }, features: ["Marketplace listing", "Co-selling", "Discount on resale"],
@@ -26,7 +27,7 @@ export const GOALS: Goal[] = [
   { id: "embed", label: "Embed our product in partners' offerings", types: { "OEM or white label": 3, Technology: 2, Reseller: 1 }, features: ["Tiered benefits", "Partner portal", "Training"],
     kpis: ["Partners with a live embedded product", "End customers reached through partners", "Revenue per embedded partner"],
     action: "Write down what partners may rebrand, what stays yours and how usage is measured." },
-  { id: "retention", label: "Improve retention and expand accounts", types: { Services: 2, Technology: 2, Referral: 1 }, features: ["Training", "Tiered benefits", "Co-marketing funds"],
+  { id: "retention", label: "Improve retention and expand accounts", types: { [TYPE_CONSULTING]: 2, Technology: 2, Referral: 1 }, features: ["Training", "Tiered benefits", "Co-marketing funds"],
     kpis: ["Retention of customers with a partner attached", "Expansion revenue from partner-managed accounts", "Number of accounts served by an active partner"],
     action: "Identify the customer segments where a partner already helps accounts stay and grow, and recruit more of that kind." },
 ];
@@ -47,7 +48,7 @@ export const TYPE_ROLES: Record<string, TypeRole> = {
   Technology: { title: "Technology partners", short: "technology partners", who: "Software companies whose product sits next to yours in the buyer's stack and who build or list an integration with you.",
     earns: "Shared customers, joint marketing and marketplace visibility", need: "Documentation, a sandbox and a clear co-marketing path",
     economics: "Technology partnerships usually carry no commission. The value is mutual leads, a listing in each other's marketplace and joint campaigns.", kit: ["Integration documentation and sandbox access", "Joint listing and co-marketing template"] },
-  Services: { title: "Services and implementation partners", short: "services partners", who: "Systems integrators, consultancies and specialist firms that deploy, customize and train customers on your product.",
+  [TYPE_CONSULTING]: { title: "Consulting and implementation partners", short: "consulting and implementation partners", who: "Systems integrators, consultancies and specialist firms that deploy, customize and train customers on your product.",
     earns: "Project and retainer revenue, plus a referral fee in many programs", need: "Certification, implementation guides and a route to your technical team",
     economics: "Partners earn mainly from their own services. Many programs add a referral fee of 10 to 15 percent on the software they bring in.", kit: ["Certification path and implementation guide", "Escalation route to your technical team"] },
   MSP: { title: "Managed service providers", short: "managed service providers", who: "Providers that run IT or operations for many clients and bundle your product into a monthly service.",
@@ -109,5 +110,5 @@ export const CATEGORY_TYPE_BIAS: Record<string, Record<string, number>> = {
   "Cybersecurity": { MSP: 1 }, "Cloud and infrastructure": { MSP: 1 }, "IT management and DevOps": { MSP: 1 },
   "Payments": { Technology: 1 }, "Billing and subscriptions": { Technology: 1 }, "Open banking and financial data": { Technology: 1 },
   "Conversational and voice AI": { Technology: 1 }, "Data and analytics": { Technology: 1 },
-  "Construction, real estate and field operations": { Reseller: 1 }, "Life sciences and healthcare": { Services: 1 },
+  "Construction, real estate and field operations": { Reseller: 1 }, "Life sciences and healthcare": { [TYPE_CONSULTING]: 1 },
 };

@@ -1,3 +1,4 @@
+import { normType } from "@/lib/formsConfig";
 import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
 import { Footer } from "@/components/Footer";
@@ -9,7 +10,7 @@ import CountUp from "@/components/CountUp";
 import { commissionLabel, type Program } from "@/lib/programs";
 import { aiNames, isAi } from "@/lib/ai";
 
-const TYPES = ["Reseller", "Referral", "Technology", "Services", "MSP", "OEM or white label"];
+const TYPES = ["Reseller", "Referral", "Technology", "Consulting and implementation", "MSP", "OEM or white label"];
 const COMMISSION = ["Revenue share", "Referral fee", "Discount on resale", "Not published"];
 const FEATURES = ["Partner portal", "Deal registration", "Co-selling", "Co-marketing funds", "Training", "Marketplace listing"];
 const REGIONS = ["Global", "Europe", "North America", "Latin America", "Asia Pacific", "India", "Africa"];
@@ -36,7 +37,7 @@ export async function DirectoryView({ sp, pool, base, ai = false, h1, sub, befor
   const all = pool;
   const f = {
     q: (arr(sp.q)[0] ?? "").trim(),
-    type: arr(sp.type),
+    type: [...new Set(arr(sp.type).map(normType))],
     cat: arr(sp.cat),
     com: arr(sp.com),
     feat: arr(sp.feat),

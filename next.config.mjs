@@ -13,6 +13,9 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/blog", destination: "/post", permanent: true },
+      { source: "/partner-programs/services-partner-programs", destination: "/partner-programs/consulting-and-implementation-partner-programs", permanent: true },
+      { source: "/services-partner-programs", destination: "/partner-programs/consulting-and-implementation-partner-programs", permanent: true },
+      { source: "/directory", has: [{ type: "query", key: "type", value: "Services" }], destination: "/directory?type=Consulting%20and%20implementation", permanent: true },
       { source: "/terms-of-service", destination: "/terms", permanent: true },
       { source: "/list-program", destination: "/submit", permanent: true },
       { source: "/form", destination: "/submit", permanent: true },

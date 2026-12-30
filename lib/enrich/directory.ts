@@ -1,3 +1,4 @@
+import { TYPE_CONSULTING } from "@/lib/formsConfig";
 import { db } from "@/lib/admin/session";
 import { slugify } from "@/lib/admin/programs";
 import { checkProgramLink } from "./classify";
@@ -7,7 +8,7 @@ import { ALL_CATEGORIES } from "./vocab";
 
 export type Approved = { id: number; name: string; website: string | null; domain: string; description: string | null; categories: string[]; partner_types: string[]; subtype: string | null; region: string | null; has_program: boolean | null; program_url: string | null; program_id: number | null };
 
-// Directory program types are the ones the directory already uses. Services firms and agencies are "Services".
+// Directory program types are the ones the directory already uses. Consulting, implementation firms and agencies are "Consulting and implementation".
 function directoryTypes(c: Approved): string[] {
   const sub = c.subtype ?? "";
   const out = new Set<string>();
@@ -16,7 +17,7 @@ function directoryTypes(c: Approved): string[] {
   if (/msp/i.test(sub)) out.add("MSP");
   if (/oem/i.test(sub)) out.add("OEM or white label");
   if (c.partner_types.includes("Channel Partner") && !out.size) out.add("Reseller");
-  if (c.partner_types.some((t) => t === "Agency Partner" || t === "AI and Automation Partner") || /integrator|consult|agency|builder/i.test(sub)) out.add("Services");
+  if (c.partner_types.some((t) => t === "Agency Partner" || t === "AI and Automation Partner") || /integrator|consult|agency|builder/i.test(sub)) out.add(TYPE_CONSULTING);
   if (c.partner_types.includes("Technology Partner") || !out.size) out.add("Technology");
   return [...out];
 }

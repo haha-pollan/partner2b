@@ -21,7 +21,7 @@ export default function Page() {
       <main className="wrap" style={{ padding: "clamp(36px,9vw,64px) var(--margin) clamp(36px,9vw,96px)" }}>
         <div style={{ maxWidth: 760, fontSize: 18, lineHeight: 1.65, color: "#ECECEE" }}>
           <p style={{ margin: 0 }}>
-            Partner2B is a free directory of B2B partner programs. It brings commissions, tiers, requirements and benefits for reseller, referral, technology, services, MSP and OEM programs into one place, so you can compare programs and join the ones that fit.
+            Partner2B is a free directory of B2B partner programs. It brings commissions, tiers, requirements and benefits for reseller, referral, technology, consulting and implementation, MSP and OEM programs into one place, so you can compare programs and join the ones that fit.
           </p>
           <p style={{ margin: "22px 0 0" }}>
             Every listing is compiled from open sources and links to the official program page. Companies can submit their program or update its listing, and only the company itself can change its terms.

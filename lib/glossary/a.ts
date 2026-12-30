@@ -6,7 +6,7 @@ export const A: Term[] = [
     short: "A partner program is a structured offer from a company that lets other businesses resell, refer, integrate with or service its products in return for commissions, discounts, training and support.",
     body: [
       "Most B2B partner programs define who can join, what partners must do, and what they get back. Typical benefits include commissions, resale discounts, deal registration, co-marketing funds, training and a partner portal. Requirements often cover certifications, minimum sales or a signed agreement.",
-      "Programs usually have several tracks, such as reseller, referral, technology and services, and many add tiers that unlock better terms as a partner grows. Vendors run them to reach customers they cannot reach alone, and partners join them to add revenue without building a product.",
+      "Programs usually have several tracks, such as reseller, referral, technology and consulting and implementation, and many add tiers that unlock better terms as a partner grows. Vendors run them to reach customers they cannot reach alone, and partners join them to add revenue without building a product.",
     ],
     faqs: [
       ["What is a B2B partner program?", "It is a formal arrangement in which a company gives other businesses defined ways to sell, refer or build on its products, with clear rewards and rules for both sides."],
@@ -19,7 +19,7 @@ export const A: Term[] = [
     slug: "b2b-partner", term: "B2B partner", group: "Programs and models",
     short: "A B2B partner is a business that works with another business to sell, refer, build, deliver or market a product or service, with both sides sharing the results.",
     body: [
-      "B2B partners come in several kinds. Resellers sell a vendor's product, referral partners send leads, technology partners integrate products, and services partners implement and support them. The relationship is usually formalized in a partner agreement.",
+      "B2B partners come in several kinds. Resellers sell a vendor's product, referral partners send leads, technology partners integrate products, and consulting and implementation partners implement and support them. The relationship is usually formalized in a partner agreement.",
       "The word partner is also used loosely for any company you work with. In partner programs it means a defined role with agreed rewards, such as commission or discounts, and agreed duties, such as certification or reporting.",
     ],
     faqs: [
@@ -227,7 +227,7 @@ export const A: Term[] = [
       ["Do system integrators resell software?", "Some do, and many earn mostly from implementation services, with resale as a secondary stream."],
     ],
     related: ["value-added-reseller", "managed-service-provider-(msp)", "ai-integrator"],
-    link: { label: "Browse services programs", href: "/directory?type=Services" },
+    link: { label: "Browse consulting and implementation programs", href: "/directory?type=Consulting%20and%20implementation" },
     article: { label: "Types of B2B partners: what each one does and earns", href: "/post/types-of-b2b-partners-what-each-one-does-and-earns" },
   },
   {

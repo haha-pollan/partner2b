@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const TYPES = ["Reseller", "Referral", "Technology", "Services", "MSP", "OEM or white label"];
-const KIND: Record<string, string> = { Reseller: "bars", Referral: "diamond", Technology: "grid", Services: "slants", MSP: "hex", "OEM or white label": "stairs" };
+const TYPES = ["Reseller", "Referral", "Technology", "Consulting and implementation", "MSP", "OEM or white label"];
+const KIND: Record<string, string> = { Reseller: "bars", Referral: "diamond", Technology: "grid", "Consulting and implementation": "slants", MSP: "hex", "OEM or white label": "stairs" };
 // background, text, indent
 const ROWS: [string, string, number][] = [
   ["#FFFFFF", "#0A0A0B", 0],

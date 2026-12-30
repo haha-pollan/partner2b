@@ -30,8 +30,8 @@ export const AI_CATEGORIES: AiCat[] = [
   },
   {
     slug: "vector-databases", name: "Vector databases and data for AI", short: "Retrieval and data layers behind AI applications",
-    intro: "Vector databases and data tools give AI applications their memory and retrieval. Partner programs here tend to favor technology integrations, services partners and developer-led referrals.",
-    who: "technology partners, services firms and referral partners",
+    intro: "Vector databases and data tools give AI applications their memory and retrieval. Partner programs here tend to favor technology integrations, consulting and implementation partners and developer-led referrals.",
+    who: "technology partners, consulting and implementation firms and referral partners",
     what: "vector database and AI data vendors",
   },
   {

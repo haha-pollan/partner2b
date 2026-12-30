@@ -4,7 +4,7 @@ import { AI_CATEGORIES } from "@/lib/ai";
 import { NewsletterForm } from "./NewsletterForm";
 import { CookieSettingsLink } from "./CookieConsent";
 
-const TYPES = ["Reseller", "Referral", "Technology", "Services", "MSP", "OEM or white label"];
+const TYPES = ["Reseller", "Referral", "Technology", "Consulting and implementation", "MSP", "OEM or white label"];
 
 export function Footer() {
   return (

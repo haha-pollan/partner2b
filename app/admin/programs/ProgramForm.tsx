@@ -1,4 +1,5 @@
 "use client";
+import { normType } from "@/lib/formsConfig";
 import { ALL_CATEGORIES, COMMISSION_MODELS, FEATURE_TAGS, PROGRAM_TYPES } from "@/lib/admin/programs";
 
 export type ProgramValues = {
@@ -47,9 +48,9 @@ export function ProgramForm({ action, v, from, submitLabel, isNew }: { action: (
       <label htmlFor="sub_category">Sub category (optional)</label>
       <input id="sub_category" name="sub_category" className="field" defaultValue={v.sub_category ?? ""} />
       <label>Program types</label>
-      <Checks name="program_types" options={PROGRAM_TYPES} value={v.program_types ?? []} />
+      <Checks name="program_types" options={PROGRAM_TYPES} value={(v.program_types ?? []).map(normType)} />
       <label htmlFor="primary_type">Main type</label>
-      <select id="primary_type" name="primary_type" className="field" defaultValue={v.primary_type ?? ""}>
+      <select id="primary_type" name="primary_type" className="field" defaultValue={v.primary_type ? normType(v.primary_type) : ""}>
         <option value="">First ticked type</option>
         {PROGRAM_TYPES.map((c) => <option key={c}>{c}</option>)}
       </select>

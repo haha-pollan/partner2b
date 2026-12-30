@@ -2,7 +2,7 @@
 import { URL, KEY } from "@/lib/programs";
 import { headers } from "next/headers";
 import { agentFromUA, channelOf } from "@/lib/channel";
-import { TYPES, CATEGORIES, ISSUES, FOUND_US, GOALS, type Kind } from "@/lib/formsConfig";
+import { TYPES, CATEGORIES, ISSUES, FOUND_US, GOALS, normType, type Kind } from "@/lib/formsConfig";
 
 export type FormState = { ok: boolean; error?: string };
 
@@ -27,7 +27,7 @@ export async function sendSubmission(_prev: FormState, f: FormData): Promise<For
 
   if (kind === "submit") {
     const company = s(f, "company"), url = s(f, "program_url"), cat = s(f, "product_category");
-    const types = f.getAll("program_types").map(String).filter((t) => TYPES.includes(t));
+    const types = f.getAll("program_types").map(String).map(normType).filter((t) => TYPES.includes(t));
     const companyDesc = s(f, "company_description"), foundUs = s(f, "found_us"), goal = s(f, "goal");
     if (!need(!!company && isUrl(url) && types.length > 0 && CATEGORIES.includes(cat) && !!details && !!companyDesc && !!first && !!last && isEmail(email) && FOUND_US.includes(foundUs) && GOALS.includes(goal) && f.get("confirmed") === "on"))
       return { ok: false, error: "Please fill in every field, with a valid link and email, and tick the confirmation." };
