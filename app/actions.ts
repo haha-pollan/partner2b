@@ -28,12 +28,12 @@ export async function sendSubmission(_prev: FormState, f: FormData): Promise<For
   if (kind === "submit") {
     const company = s(f, "company"), url = s(f, "program_url"), cat = s(f, "product_category");
     const types = f.getAll("program_types").map(String).filter((t) => TYPES.includes(t));
-    if (!need(!!company && isUrl(url) && CATEGORIES.includes(cat) && !!first && !!last && isEmail(email) && f.get("confirmed") === "on"))
-      return { ok: false, error: "Please fill in the required fields, including your first and last name, with a valid link and email, and tick the confirmation." };
-    Object.assign(row, { company, program_url: url, product_category: cat, program_types: types, details, company_description: s(f, "company_description"), email, confirmed: true });
-    // Optional answers. Saved with the tracking fields so a missing column never blocks a submission.
-    const foundUs = s(f, "found_us"), goal = s(f, "goal");
-    extra = { found_us: FOUND_US.includes(foundUs) ? foundUs : null, goal: GOALS.includes(goal) ? goal : null };
+    const companyDesc = s(f, "company_description"), foundUs = s(f, "found_us"), goal = s(f, "goal");
+    if (!need(!!company && isUrl(url) && types.length > 0 && CATEGORIES.includes(cat) && !!details && !!companyDesc && !!first && !!last && isEmail(email) && FOUND_US.includes(foundUs) && GOALS.includes(goal) && f.get("confirmed") === "on"))
+      return { ok: false, error: "Please fill in every field, with a valid link and email, and tick the confirmation." };
+    Object.assign(row, { company, program_url: url, product_category: cat, program_types: types, details, company_description: companyDesc, email, confirmed: true });
+    // Saved with the tracking fields so a missing column never blocks a submission.
+    extra = { found_us: foundUs, goal };
   } else if (kind === "claim") {
     const listing = s(f, "listing");
     if (!need(!!listing && !!first && !!last && isEmail(email) && f.get("confirmed") === "on"))
