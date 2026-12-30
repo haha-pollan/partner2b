@@ -7,7 +7,7 @@ import { fetchAll, findSources, runEnrichment } from "@/lib/enrich/run";
 import { fillTerms } from "@/lib/enrich/terms";
 import { fillDeep } from "@/lib/enrich/deep";
 import { rereadSubmitted } from "@/lib/enrich/submitted";
-import { classifyLinks, recheckNoPublic } from "@/lib/enrich/classify";
+import { applyVerdicts, classifyLinks, recheckNoPublic, settleUnreadable } from "@/lib/enrich/classify";
 import { ALL_CATEGORIES, PARTNER_TYPES } from "@/lib/enrich/vocab";
 import { AI_CATEGORIES } from "@/lib/ai";
 import { draftMany, type Approved } from "@/lib/enrich/directory";
@@ -213,4 +213,13 @@ export async function runNoPublic() {
   const x = await recheckNoPublic(250_000);
   await logAction(staff, "nopublic_recheck", String(x.checked), `${x.kept} real programs, ${x.unpublished} unpublished`);
   go({ msg: `Checked ${x.checked} listings flagged "no public program": ${x.kept} are real programs and will be read in full, ${x.unpublished} unpublished.${x.left ? ` ${x.left} left, run it again.` : ""}` });
+}
+
+// One click: acts on every verdict now (swap better links, unpublish what is not a real program) and settles unreadable pages.
+export async function runSettle() {
+  const staff = await requireSuper();
+  const v = await applyVerdicts();
+  const u = await settleUnreadable();
+  await logAction(staff, "settle_listings", undefined, `${v.swapped} swapped, ${v.unpublished + u.unpublished} unpublished, ${u.retried} read again`);
+  go({ msg: `${v.swapped} links swapped for a better page, ${v.unpublished + u.unpublished} listings unpublished (kept as rows), ${u.retried} unreadable pages queued to be read again.` });
 }
