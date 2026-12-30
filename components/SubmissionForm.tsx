@@ -30,6 +30,7 @@ const NameFields = ({ req }: { req?: boolean }) => (
 export function SubmissionForm({ kind, listings, defaultListing }: { kind: Kind; listings: Opt[]; defaultListing?: string }) {
   const [state, action, pending] = useActionState(sendSubmission, init);
   const [entry, setEntry] = useState<Record<string, string | undefined>>({});
+  const [pickedTypes, setPickedTypes] = useState<string[]>([]);
   useEffect(() => { setEntry(getEntry()); }, []);
   useEffect(() => { if (state.ok) track("form_sent", { kind }); }, [state.ok, kind]);
   if (state.ok) {
@@ -65,11 +66,11 @@ export function SubmissionForm({ kind, listings, defaultListing }: { kind: Kind;
           <Lbl t="Official program page" req />
           <input name="program_url" type="url" required maxLength={500} placeholder="https://" style={inputS} />
           <Hint t="Link to the partner page on the company's own website" />
-          <Lbl t="Program type" />
+          <Lbl t="Program type" req />
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
             {TYPES.map((t) => (
               <label key={t} style={{ display: "inline-flex", alignItems: "center", gap: 10, background: "#ECECEE", color: "#0A0A0B", border: "1px solid #2A2B2F", borderRadius: 999, padding: "10px 16px", fontSize: 15, fontWeight: 400, cursor: "pointer" }}>
-                <input type="checkbox" name="program_types" value={t} style={{ width: 18, height: 18, accentColor: "#A8FF5C" }} />{t}
+                <input type="checkbox" name="program_types" value={t} required={pickedTypes.length === 0} checked={pickedTypes.includes(t)} onChange={(e) => setPickedTypes((p) => (e.target.checked ? [...p, t] : p.filter((x) => x !== t)))} style={{ width: 18, height: 18, accentColor: "#A8FF5C" }} />{t}
               </label>
             ))}
           </div>
@@ -79,22 +80,22 @@ export function SubmissionForm({ kind, listings, defaultListing }: { kind: Kind;
             <option value="" disabled>Choose one</option>
             {CATEGORIES.map((c) => (<option key={c} value={c}>{c}</option>))}
           </select>
-          <Lbl t="What the program offers" />
-          <textarea name="details" maxLength={4000} rows={4} placeholder="A sentence or two is enough" style={{ ...inputS, resize: "vertical" }} />
-          <Lbl t="Company description" />
-          <textarea name="company_description" maxLength={2000} rows={4} placeholder="Two or three sentences on what the company does" style={{ ...inputS, resize: "vertical" }} />
+          <Lbl t="What the program offers" req />
+          <textarea name="details" required maxLength={4000} rows={4} placeholder="A sentence or two is enough" style={{ ...inputS, resize: "vertical" }} />
+          <Lbl t="Company description" req />
+          <textarea name="company_description" required maxLength={2000} rows={4} placeholder="Two or three sentences on what the company does" style={{ ...inputS, resize: "vertical" }} />
           <NameFields req />
           <Lbl t="Your email" req />
           <input name="email" type="email" required maxLength={320} placeholder="name@company.com" style={inputS} />
           <Hint t="Only used if we need to check a detail" />
-          <Lbl t="How did you find us?" />
-          <select name="found_us" defaultValue="" style={inputS}>
-            <option value="">Choose one</option>
+          <Lbl t="How did you find us?" req />
+          <select name="found_us" required defaultValue="" style={inputS}>
+            <option value="" disabled>Choose one</option>
             {FOUND_US.map((c) => (<option key={c} value={c}>{c}</option>))}
           </select>
-          <Lbl t="What do you hope to get from listing?" />
-          <select name="goal" defaultValue="" style={inputS}>
-            <option value="">Choose one</option>
+          <Lbl t="What do you hope to get from listing?" req />
+          <select name="goal" required defaultValue="" style={inputS}>
+            <option value="" disabled>Choose one</option>
             {GOALS.map((c) => (<option key={c} value={c}>{c}</option>))}
           </select>
         </>
