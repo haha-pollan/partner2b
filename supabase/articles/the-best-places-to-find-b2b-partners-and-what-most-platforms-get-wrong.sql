@@ -235,7 +235,7 @@ set content_html = $article$<p><strong>TL;DR</strong> Most partner discovery too
 <tr><td>Referral partners</td><td>Consultants, agencies and communities that already advise your buyers. LinkedIn, and the directory's <a href="/directory?type=Referral">Referral</a> filter.</td></tr>
 <tr><td>Resellers</td><td>The directory's <a href="/directory?type=Reseller">Reseller</a> filter, then trade events for priority targets.</td></tr>
 <tr><td>Technology partners</td><td>App marketplaces and review sites for adjacent tools.</td></tr>
-<tr><td>Services partners and integrators</td><td>The directory's <a href="/directory?type=Services">Services</a> filter, LinkedIn and events.</td></tr>
+<tr><td>Consulting and implementation partners</td><td>The directory's <a href="/directory?type=Consulting%20and%20implementation">Consulting and implementation</a> filter, LinkedIn and events.</td></tr>
 <tr><td>AI agent vendors and integrators</td><td>Partner2B's <a href="/ai/agents">AI agents</a> and <a href="/ai/integrators">AI integrators</a> pages. <a href="https://bonobee.ai">Bonobee</a>, my other company and still pre-launch, also runs an index of AI vendors and agencies.</td></tr>
 </tbody>
 </table>
